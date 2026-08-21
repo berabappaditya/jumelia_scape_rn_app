@@ -1,0 +1,186 @@
+import type { Translation } from '../types';
+import { num } from '../num';
+
+/**
+ * Hindi — हिन्दी.
+ *
+ * ⚠️ **Status: partial, and deliberately shipped that way.**
+ *
+ * Hindi was previously "out of scope", which sounds like a decision and worked
+ * like a wall: there was no Hindi file, `Lang` did not include `'hi'`, and
+ * adding the language looked like a rewrite rather than a translation job. The
+ * plant records have carried `display.hi` the whole time and theme.ts has always
+ * computed Devanagari metrics — the only thing missing was the strings.
+ *
+ * So this file exists, incomplete and honest about it. Navigation, the Now tab,
+ * the Season tab and the guide section titles are translated; the long-tail
+ * labels are not. Everything absent falls back to English and the app says so
+ * with the fallback banner.
+ *
+ * **This file is the worked example for adding a language.** To finish Hindi,
+ * fill in the missing keys — `npm run i18n` lists them by name — and move
+ * `status` to `draft` in `registry.ts`. To add Marathi or Tamil, copy this file,
+ * add a descriptor, and start anywhere.
+ *
+ * Same caveats as Bengali: written by an assistant, so it may never move past
+ * `draft` without a speaker reading it, and the pest names in particular are
+ * where a non-speaker gets it wrong.
+ */
+export const hi: Translation = {
+  appName: 'जुमेलिया स्केप',
+  preview: 'प्रारंभिक संस्करण। पौधों की जानकारी अभी जाँची जा रही है।',
+
+  // ---- Navigation -------------------------------------------------------
+  navGarden: 'मेरा बगीचा',
+  navSeason: 'ऋतु',
+  navDiscover: 'खोजें',
+  navSettings: 'सेटिंग्स',
+
+  back: 'वापस जाएँ',
+  tabNow: 'अभी',
+  tabSeason: 'ऋतु',
+  tabGuide: 'मार्गदर्शिका',
+
+  // ---- Garden -----------------------------------------------------------
+  gardenEmpty: 'अभी कोई पौधा नहीं',
+  gardenEmptyBody: 'एक पौधा जोड़ें, देखभाल की सलाह तुरंत मिलेगी।',
+  addPlant: 'पौधा जोड़ें',
+  plantCount: (n: number) => `${num(n, 'hi')} पौधे`,
+  inYourGarden: 'आपके बगीचे में',
+
+  // ---- Now --------------------------------------------------------------
+  nothingDue: 'आज कुछ करने की ज़रूरत नहीं',
+  nothingDueBody: 'यह पौधा ठीक है। कुछ बदले तो फिर देखें।',
+  currently: 'इस समय',
+  dimWater: 'पानी',
+  dimLight: 'रोशनी',
+  dimFeed: 'खाद',
+  dimPrune: 'छँटाई',
+  dimRepot: 'गमला बदलना',
+  notKnownYet: 'अभी दर्ज नहीं है',
+  why: 'क्यों?',
+
+  // ---- Season -----------------------------------------------------------
+  seasonNow: (name: string) => `अभी ${name}`,
+  thisSeason: 'इस ऋतु में',
+  seasonNoEntry: 'इस ऋतु में इस पौधे की देखभाल में कोई बदलाव नहीं।',
+  watchFor: 'ध्यान रखें',
+  phase: 'अवस्था',
+  monthNames: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई',
+    'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
+  phaseNames: {
+    'active-growth': 'बढ़ रहा है',
+    flowering: 'फूल आ रहे हैं',
+    fruiting: 'फल लग रहे हैं',
+    'semi-dormant': 'विश्राम में',
+    dormant: 'सुप्त',
+    'stress-survival': 'तनाव में',
+  },
+
+  // ---- Weather ----------------------------------------------------------
+  weather: 'मौसम',
+  weatherFeelsLike: 'महसूस होता है',
+  weatherHumidity: 'नमी',
+  weatherRainToday: 'आज की बारिश',
+  weatherWind: 'हवा',
+  weatherHigh: 'अधिकतम',
+  weatherLow: 'न्यूनतम',
+  weatherUnavailable: 'अभी मौसम की जानकारी उपलब्ध नहीं है',
+  weatherEnable: 'अपने इलाके का मौसम देखें',
+  weatherTemp: (c: number) => `${num(c, 'hi')}°`,
+  weatherPercent: (n: number) => `${num(n, 'hi')}%`,
+  weatherMm: (mm: number) => `${num(mm, 'hi')} मिमी`,
+  weatherKmh: (k: number) => `${num(k, 'hi')} किमी/घंटा`,
+  weatherCodes: {
+    clear: 'साफ़ आसमान',
+    mainlyClear: 'अधिकतर साफ़',
+    partlyCloudy: 'आंशिक बादल',
+    overcast: 'बादल छाए हुए',
+    fog: 'कोहरा',
+    drizzle: 'बूँदाबाँदी',
+    rainLight: 'हल्की बारिश',
+    rain: 'बारिश',
+    rainHeavy: 'भारी बारिश',
+    showers: 'बौछारें',
+    showersHeavy: 'तेज़ बौछारें',
+    thunderstorm: 'आँधी-तूफ़ान',
+    thunderstormHail: 'ओलों के साथ तूफ़ान',
+    unknown: 'अज्ञात',
+  },
+
+  // ---- Location ---------------------------------------------------------
+  location: 'स्थान',
+  locationAllow: 'स्थान की अनुमति दें',
+  locationDenied: 'स्थान बंद है',
+  locationFinding: 'आपका स्थान खोजा जा रहा है…',
+
+  // ---- Guide: stages ----------------------------------------------------
+  // The stage titles are translated because they are the guide's navigation —
+  // a contents page half in Hindi and half in English is harder to use than one
+  // wholly in English. The stage intros and the long repotting and disease
+  // labels are not yet done and fall back, which Settings reports honestly.
+  stageStart: 'लगाने से पहले',
+  stageDaily: 'रोज़ की देखभाल',
+  stageGrow: 'जैसे-जैसे बढ़े',
+  stageTrouble: 'कुछ गड़बड़ लगे तो',
+  stageMore: 'और आगे',
+  stageSections: (n: number) => `${num(n, 'hi')} भाग`,
+
+  // ---- Guide: section titles -------------------------------------------
+  guideVarieties: 'आपके पास कौन-सा है?',
+  guideMix: 'गमले की मिट्टी तैयार करें',
+  guideSetup: 'गमले में पौधा लगाना',
+  guideLight: 'कहाँ रखें',
+  guideWatering: 'पानी देना',
+  guideFeeding: 'खाद',
+  guideRoutine: 'छोटे नियमित काम',
+  guidePruning: 'छँटाई',
+  guideRepotting: 'गमला बदलना',
+  guideFlowering: 'फूल लाने के लिए',
+  guideCaudex: 'तना मोटा करना',
+  guidePests: 'कीड़े-मकोड़े',
+  guideDiseases: 'इस पौधे के रोग',
+  guideCommonDiseases: 'हर गमले में होने वाले रोग',
+  guideDeficiency: 'पत्तियाँ पढ़ना',
+  guideOtherProblems: 'अन्य समस्याएँ',
+  guidePropagation: 'नए पौधे बनाना',
+  guideTerms: 'स्थानीय नाम',
+  guideAbout: 'इस पौधे के बारे में',
+  guideContents: 'इस मार्गदर्शिका में',
+
+  // ---- Ritu -------------------------------------------------------------
+  // Hindi uses the same six ritus, and these are their established names.
+  rituNames: {
+    vasant: 'वसंत',
+    grishma: 'ग्रीष्म',
+    varsha: 'वर्षा',
+    sharad: 'शरद',
+    hemant: 'हेमंत',
+    shishir: 'शिशिर',
+  },
+
+  // ---- Engine values ----------------------------------------------------
+  waterEvery: (days: number) => (days === 1 ? 'हर दिन' : `हर ${num(days, 'hi')} दिन में`),
+  feedNow: 'इस महीने खाद दें',
+  feedStop: 'अभी खाद न दें',
+  pruneBlocked: 'इस महीने छँटाई न करें',
+  repotEvery: (months: number) => `लगभग हर ${num(months, 'hi')} महीने में`,
+  dueFeeding: 'खाद देने का समय',
+  duePruning: 'छँटाई का समय',
+  duePruningHold: 'अभी छँटाई न करें',
+  dueStopFeeding: 'खाद देना बंद करें',
+
+  // ---- Settings ---------------------------------------------------------
+  language: 'भाषा',
+  about: 'परिचय',
+  fallbackNote: 'अंग्रेज़ी में दिखाया जा रहा है — अनुवाद जारी है।',
+  langComplete: 'पूर्ण',
+  langDraft: 'समीक्षा बाकी',
+  langPartial: (percent: number) => `${num(percent, 'hi')}% अनुवादित`,
+
+  // 🔍 Everything below this line is still missing and falls back to English:
+  //    the guide labels, the controlled vocabulary, the Discover screen, the
+  //    provenance strings. Run `npm run i18n` for the exact list.
+};
+
+export default hi;
