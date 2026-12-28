@@ -9,6 +9,8 @@
  *     read. Text creeps back one reasonable clause at a time, so there is a limit.
  *  3. AGREEMENT: the potting recipe and the hours of sun a picture draws must
  *     match the plant's own record.
+ *  4. TRANSLATION: every line has Bengali, and carries the same numbers as the
+ *     English. A dose that differs between languages is worse than a missing one.
  */
 
 import { readFileSync, readdirSync } from 'node:fs';
@@ -41,10 +43,17 @@ const load = (name) => {
 };
 
 const words = (s) => s.trim().split(/\s+/).length;
+const numbers = (s = '') =>
+  (s.replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)).match(/\d+(\.\d+)?/g) ?? []).sort().join(' ');
 const checkText = (where, kind, value) => {
   check(!!value?.en, `${where}: no English ${kind}`);
   const n = words(value?.en ?? '');
   check(n <= MAX_WORDS[kind], `${where}: ${kind} is ${n} words, limit ${MAX_WORDS[kind]}`);
+  check(!!value?.bn, `${where}: no Bengali ${kind}`);
+  const nb = words(value?.bn ?? '');
+  check(nb <= MAX_WORDS[kind], `${where}: Bengali ${kind} is ${nb} words, limit ${MAX_WORDS[kind]}`);
+  const [en, bn] = [numbers(value?.en), numbers(value?.bn)];
+  check(en === bn, `${where}: ${kind} numbers differ, English [${en}] Bengali [${bn}]`);
 };
 
 const guides = readdirSync(DIR)
@@ -61,6 +70,7 @@ for (const g of guides) {
   check(!hit, `${g.plant}: names a substance banned in India ("${hit?.[0]}")`);
 
   for (const l of g.lessons) {
+    checkText(`${g.plant} › ${l.title.en}`, 'title', l.title);
     check(l.steps.length >= 2 && l.steps.length <= 7, `${g.plant} › ${l.title.en}: ${l.steps.length} steps, want 2 to 7`);
     l.steps.forEach((st, i) => {
       steps++;

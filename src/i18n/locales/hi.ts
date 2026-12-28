@@ -125,6 +125,8 @@ export const hi: Translation = {
   picDone: 'हो गया',
   picClose: 'बंद करें',
   picAvoid: 'सावधान',
+  // Units on the drawings, keyed by the shorthand the scenes use.
+  picUnit: { cm: 'सेमी', mm: 'मिमी', g: 'ग्राम', kg: 'किलो', L: 'लीटर', s: 'सेकंड', tsp: 'छोटा चम्मच', tbsp: 'बड़ा चम्मच' },
   picProblemTitle: 'आपको क्या दिख रहा है?',
   picProblemIntro: 'जो चित्र आपके पौधे जैसा लगे, उस पर टैप करें।',
   picMeans: 'इसका मतलब',

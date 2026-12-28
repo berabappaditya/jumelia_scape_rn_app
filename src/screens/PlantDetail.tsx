@@ -137,7 +137,8 @@ export default function PlantDetail({ plant, onBack }: { plant: Plant; onBack: (
       </View>
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        {showingFallback && <Banner tone="fallback" title={t.fallbackNote} />}
+        {/* The Guide tab labels its own: its pictures and its written guide are translated separately. */}
+        {showingFallback && tab !== 'guide' && <Banner tone="fallback" title={t.fallbackNote} />}
         {/* Keyed, so each tab arrives rather than swapping in place. */}
         <Enter key={tab}>
           {tab === 'now' && <NowTab plant={plant} result={result} monthName={monthName} />}
@@ -540,7 +541,7 @@ type Stage = 'start' | 'daily' | 'grow' | 'trouble' | 'more';
 const STAGE_ORDER: Stage[] = ['start', 'daily', 'grow', 'trouble', 'more'];
 
 function GuideTab({ plant }: { plant: Plant }) {
-  const { t, L, lang, term, monthList } = useLang();
+  const { t, L, lang, term, monthList, isFallback } = useLang();
   const scale = typeFor(lang);
   const s = useMemo(() => makeStyles(scale, lang), [scale, lang]);
 
@@ -1317,6 +1318,7 @@ function GuideTab({ plant }: { plant: Plant }) {
 
   return (
     <View style={{ gap: space.xl }}>
+      {isFallback(pictures?.lessons[0].title) && <Banner tone="fallback" title={t.fallbackNote} />}
       {!!pictures && <PictureGuide guide={pictures} plant={plant} />}
 
       {/* At a glance — the five things someone checks before reading anything.
@@ -1372,6 +1374,7 @@ function GuideTab({ plant }: { plant: Plant }) {
 
       {showWritten && (
       <>
+      {isFallback(plant.wateringGuide?.trigger) && <Banner tone="fallback" title={t.fallbackNote} />}
       <View style={s.contentsHead}>
         <Text style={s.contentsLabel}>{t.guideContents}</Text>
         <Text style={s.contentsCount}>{t.stageSections(total)}</Text>

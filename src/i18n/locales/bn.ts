@@ -144,6 +144,8 @@ export const bn: Translation = {
   picDone: 'হয়ে গেছে',
   picClose: 'বন্ধ করুন',
   picAvoid: 'সাবধান',
+  // Units on the drawings, keyed by the shorthand the scenes use.
+  picUnit: { cm: 'সেমি', mm: 'মিমি', g: 'গ্রাম', kg: 'কেজি', L: 'লিটার', s: 'সেকেন্ড', tsp: 'চা চামচ', tbsp: 'টেবিল চামচ' },
   picProblemTitle: 'কী দেখছেন?',
   picProblemIntro: 'যে ছবিটা আপনার গাছের মতো, সেটায় চাপ দিন।',
   picMeans: 'এর মানে কী',
