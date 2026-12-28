@@ -23,7 +23,7 @@
  * Usage:  node tools/build-content.mjs
  */
 
-import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as yaml from 'js-yaml';
@@ -239,6 +239,13 @@ function loadShared() {
 }
 
 /* ------------------------------------------------------------------ */
+
+// The seed YAML lives beside the app folder, outside this repository. A clone
+// without it still has the committed bundle, so keep that and let the app start.
+if (!existsSync(SEED_DIR) && existsSync(OUT_FILE)) {
+  console.warn(`⚠ ${SEED_DIR} not found — keeping the committed src/content/plants.json`);
+  process.exit(0);
+}
 
 const files = readdirSync(SEED_DIR).filter(
   (f) => f.endsWith('.yaml') && !f.startsWith('_')

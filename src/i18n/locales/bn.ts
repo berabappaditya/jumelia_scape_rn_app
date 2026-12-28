@@ -133,6 +133,30 @@ export const bn: Translation = {
   locationPrivacy:
     'ফোন থেকে বেরোনোর আগে আপনার অবস্থান প্রায় ১০ কিলোমিটার মোটা করে নেওয়া হয়, শুধু আবহাওয়া আনতে ব্যবহার হয়, আর কখনও সংরক্ষণ করা হয় না।',
 
+  // ---- Picture guide ----------------------------------------------------
+  picTitle: 'ছবিতে নির্দেশিকা',
+  picIntro: 'একটা ছবি, একবারে একটা কাজ। প্রথম কার্ড থেকে শুরু করুন।',
+  picStartHere: 'এখান থেকে শুরু',
+  picSteps: (n: number) => `${num(n, 'bn')}টি ধাপ`,
+  picStepOf: (n: number, total: number) => `${num(total, 'bn')}টির মধ্যে ${num(n, 'bn')} নম্বর ধাপ`,
+  picBack: 'আগেরটা',
+  picNext: 'পরেরটা',
+  picDone: 'হয়ে গেছে',
+  picClose: 'বন্ধ করুন',
+  picAvoid: 'সাবধান',
+  picProblemTitle: 'কী দেখছেন?',
+  picProblemIntro: 'যে ছবিটা আপনার গাছের মতো, সেটায় চাপ দিন।',
+  picMeans: 'এর মানে কী',
+  picDoNow: 'এখনই যা করবেন',
+  picYearTitle: 'এক কার্ডে সারা বছর',
+  picYearFlowers: 'ফুল',
+  picYearFeed: 'সার',
+  picYearCut: 'মূল ছাঁটাই',
+  picYearRepot: 'টব বদল',
+  picYearNow: (month: string) => `এখন ${month}`,
+  picFullGuide: 'পুরো লেখা নির্দেশিকা পড়ুন',
+  picFullGuideHide: 'লেখা নির্দেশিকা বন্ধ করুন',
+
   // ---- Guide: stages ----------------------------------------------------
   stageStart: 'লাগানোর আগে',
   stageStartIntro:

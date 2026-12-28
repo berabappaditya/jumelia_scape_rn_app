@@ -120,6 +120,30 @@ export const en = {
   locationPrivacy:
     'Your position is rounded to about 10 km before it leaves the phone, used only to fetch weather, and never saved.',
 
+  // ---- Picture guide ----------------------------------------------------
+  picTitle: 'Picture guide',
+  picIntro: 'One picture, one job at a time. Start with the first card.',
+  picStartHere: 'Start here',
+  picSteps: (n: number) => (n === 1 ? '1 step' : `${n} steps`),
+  picStepOf: (n: number, total: number) => `Step ${n} of ${total}`,
+  picBack: 'Back',
+  picNext: 'Next',
+  picDone: 'Done',
+  picClose: 'Close',
+  picAvoid: 'Watch out',
+  picProblemTitle: 'What do you see?',
+  picProblemIntro: 'Tap the picture that looks like your plant.',
+  picMeans: 'What it means',
+  picDoNow: 'Do this now',
+  picYearTitle: 'The year on one card',
+  picYearFlowers: 'Flowers',
+  picYearFeed: 'Feed',
+  picYearCut: 'Main prune',
+  picYearRepot: 'Repot',
+  picYearNow: (month: string) => `You are in ${month}`,
+  picFullGuide: 'Read the full written guide',
+  picFullGuideHide: 'Hide the full written guide',
+
   // ---- Guide: stages ----------------------------------------------------
   // The guide is ordered the way the plant's life runs, not the way the content
   // model is shaped. Before this it opened with planting and put the potting mix
