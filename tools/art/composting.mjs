@@ -92,10 +92,14 @@ const crumbs = (q, count, base, bits, lo, hi) =>
 const block = (c) => `<path d="M0 8Q16 3 32 7T64 6T96 8T124 6V110H0Z" fill="${linear([[0, c], [1, shade(c, 0.25)]], [0, 0, 0, 1])}"/>`;
 const litter = (q, count, cs, lo, hi) =>
   times(count, (i) => {
-    const y = 9 + (i / count) * 102;
+    // A third of them make the surface, where bare ground would read as soil.
+    const top = i < count / 3;
+    const y = top ? 8 + (i / count) * 60 : 12 + (i / count) * 98;
     const c = cs[Math.floor(q(0, cs.length))];
     const l = q(lo, hi);
-    return at(q(-4, 128), y + q(-3, 3), leaf({ l, w: l * q(0.4, 0.62), c, curl: q(-0.2, 0.2), veins: 4, gloss: 0.12 }), { a: q(-130, 130) });
+    return at(q(-10, 134), y + (top ? q(0, 3) : q(-3, 3)), leaf({ l, w: l * q(0.4, 0.62), c, curl: q(-0.2, 0.2), veins: 4, gloss: 0.12 }),
+      // Those on top lie flat, or the edge of the picture would slice them off.
+      { a: y < 28 ? (q() > 0.5 ? 1 : -1) * q(82, 112) : q(-130, 130) });
   });
 
 /** Each is 124 wide and 110 deep, with its surface at about y = 6. */
