@@ -28,7 +28,6 @@ draw('mist', G.mist, [0, 0, 520, 60], 520, { quality: 60 });
 
 draw('cat', G.cat, [0, 10, 112, 56], 320);
 draw('cat-tail', G.catTail, [0, 10, 112, 56], 320);
-draw('sparrow', G.sparrow, [0, 0, 50, 44], 150);
 draw('bird', G.farBird, [0, 0, 30, 14], 90);
 draw('butterfly-body', G.butterflyBody, [-22, -20, 44, 40], 110);
 draw('wing-amber', () => G.wing('#f79a22', '#5a2412'), [-22, -20, 44, 40], 132);

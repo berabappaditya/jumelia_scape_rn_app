@@ -98,22 +98,22 @@ const Backdrop = ({ ritu, width, height, children }: { ritu: Ritu; width: number
   // keep open sky behind the title; a tall one is topped up with sky colour.
   const w = Math.max(width, 390);
   const h = (w * 260) / 480;
-  const drop = Math.max(0, 200 - height) * 0.45;
+  const drop = Math.max(0, 200 - height) * 0.9;
   const k = w / 480;
   const place = { position: 'absolute', left: (width - w) / 2, bottom: LEDGE - 6 - drop } as const;
   return (
     <>
-    <Art source={SKY_ART[ritu]} width={w} height={h} style={place} />
-    {children}
-    <View style={place}>
-      <Art source={CITY_ART[ritu]} width={w} height={h} />
-      <Breeze
-        origin="50% 50%" degrees={2.4} duration={11000}
-        style={{ position: 'absolute', left: (424 - 64) * k, top: (116 - 54) * k }}
-      >
-        <Art source={ART.palm} width={128 * k} height={108 * k} />
-      </Breeze>
-    </View>
+      <Art source={SKY_ART[ritu]} width={w} height={h} style={place} />
+      {children}
+      <View style={place}>
+        <Art source={CITY_ART[ritu]} width={w} height={h} />
+        <Breeze
+          origin="50% 50%" degrees={2.4} duration={11000}
+          style={{ position: 'absolute', left: (424 - 64) * k, top: (116 - 54) * k }}
+        >
+          <Art source={ART.palm} width={128 * k} height={108 * k} />
+        </Breeze>
+      </View>
     </>
   );
 };
@@ -199,13 +199,13 @@ const Falling = ({
   );
 };
 
-/** Clear of the left third, where the title is. */
+/** Clear of the left side, where the title is. */
 const FALL_SPOTS = [
-  { x: 0.4, duration: 12000, phase: 0.12, size: 15, turns: 0.6 },
-  { x: 0.52, duration: 14500, phase: 0.55, size: 19, turns: -0.4 },
-  { x: 0.6, duration: 11000, phase: 0.82, size: 13, turns: 0.9 },
-  { x: 0.68, duration: 13000, phase: 0.32, size: 18, turns: -0.7 },
-  { x: 0.78, duration: 15500, phase: 0.68, size: 16, turns: 0.5 },
+  { x: 0.52, duration: 12000, phase: 0.12, size: 15, turns: 0.6 },
+  { x: 0.58, duration: 14500, phase: 0.55, size: 19, turns: -0.4 },
+  { x: 0.65, duration: 11000, phase: 0.82, size: 13, turns: 0.9 },
+  { x: 0.72, duration: 13000, phase: 0.32, size: 18, turns: -0.7 },
+  { x: 0.8, duration: 15500, phase: 0.68, size: 16, turns: 0.5 },
   { x: 0.88, duration: 12500, phase: 0.02, size: 20, turns: -0.5 },
   { x: 0.96, duration: 14000, phase: 0.45, size: 14, turns: 0.8 },
 ];

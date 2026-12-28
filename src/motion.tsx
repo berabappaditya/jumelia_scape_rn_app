@@ -95,29 +95,6 @@ export function useLoop(
   return value;
 }
 
-/** Rocks its children about `origin`, like a stem in a light wind. */
-export const Sway = ({
-  children,
-  degrees = 2.5,
-  duration = 4200,
-  delay = 0,
-  origin = '50% 100%',
-  style,
-}: {
-  children: React.ReactNode;
-  degrees?: number;
-  duration?: number;
-  delay?: number;
-  origin?: string;
-  style?: StyleProp<ViewStyle>;
-}) => {
-  const value = useLoop(duration, { swing: true, delay });
-  const rotate = value.interpolate({ inputRange: [0, 1], outputRange: [`${-degrees}deg`, `${degrees}deg`] });
-  return (
-    <Animated.View style={[style, { transformOrigin: origin, transform: [{ rotate }] }]}>{children}</Animated.View>
-  );
-};
-
 /**
  * Follows a curve instead of a straight line: `path` gives the pose at any point
  * of the loop, and the native thread plays it back. `phase` starts part-way

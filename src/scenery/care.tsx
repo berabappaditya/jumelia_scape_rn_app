@@ -1,11 +1,10 @@
-import React from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import React, { useMemo } from 'react';
+import { Animated, Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { Icon, IconTile } from '../components/icon';
-import { Still, useLoop } from '../motion';
+import { along, Breeze, Still, useLoop } from '../motion';
 import { colour } from '../theme';
 import type { IconName } from '../icons';
-import { ink } from './palette';
 
 /**
  * Small moving pictures of the five care jobs, and of the weather.
@@ -25,185 +24,153 @@ const TILE: Record<CareKind, string> = {
   repot: '#F1E3D2',
 };
 
-const Layer = ({ children }: { children: React.ReactNode }) => (
-  <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 64 64">
-    {children}
-  </Svg>
+const ART = {
+  sprout: require('../../assets/care/sprout.webp'),
+  can: require('../../assets/care/can.webp'),
+  scoop: require('../../assets/care/scoop.webp'),
+  granules: require('../../assets/care/granules.webp'),
+  drops: require('../../assets/care/drops.webp'),
+  bladeBehind: require('../../assets/care/blade-behind.webp'),
+  bladeFront: require('../../assets/care/blade-front.webp'),
+  cutting: require('../../assets/care/cutting.webp'),
+  pot: require('../../assets/care/pot.webp'),
+  rootball: require('../../assets/care/rootball.webp'),
+  cloud: require('../../assets/care/cloud.webp'),
+  cloudRain: require('../../assets/care/cloud-rain.webp'),
+  bolt: require('../../assets/care/bolt.webp'),
+  halo: require('../../assets/scenery/halo.webp'),
+  sun: require('../../assets/scenery/sun.webp'),
+} satisfies Record<string, ImageSourcePropType>;
+
+const Layer = ({ source }: { source: ImageSourcePropType }) => (
+  <Image source={source} style={[StyleSheet.absoluteFill, s.fill]} fadeDuration={0} />
 );
 
-const Sprout = () => (
-  <G>
-    <Path d="M20 54Q20 46 20 40" stroke={ink.stem} strokeWidth={2.6} strokeLinecap="round" />
-    <Path d="M20 44Q8 44 8 34Q19 33 20 44Z" fill={ink.leafDeep} />
-    <Path d="M20 42Q20 30 32 31Q32 42 20 42Z" fill={ink.leaf} />
-  </G>
-);
+/** Places a painting inside a tile. All measures are on its 64 × 64 grid. */
+const place = (size: number, x: number, y: number, w: number, h: number) =>
+  ({ position: 'absolute', left: (x * size) / 64, top: (y * size) / 64, width: (w * size) / 64, height: (h * size) / 64 }) as const;
 
-const Ground = () => <Path d="M4 58Q6 52 20 52Q36 52 38 58Z" fill={ink.soil} />;
-
-/** Drops or granules falling in a repeating line. `size` is the tile's size. */
-const Drip = ({ size, colour, round, delay }: { size: number; colour: string; round?: boolean; delay: number }) => {
-  const fall = useLoop(1100, { delay });
+/** Two runs half a beat apart, so the stream never breaks. */
+const Stream = ({ size, source, reach = 0.26, duration = 1200 }: { size: number; source: ImageSourcePropType; reach?: number; duration?: number }) => {
+  const fall = useLoop(duration);
+  const runs = useMemo(() => [0.3, 0.8].map((phase) => ({
+    opacity: along(fall, (t) => Math.min(1, t * 6, (1 - t) * 4), phase),
+    transform: [{ translateY: along(fall, (t) => size * (t * t * reach + t * 0.06), phase) }],
+  })), [fall, reach, size]);
   return (
-    <Animated.View
-      style={[
-        StyleSheet.absoluteFill,
-        {
-          opacity: fall.interpolate({ inputRange: [0, 0.12, 0.8, 1], outputRange: [0, 1, 1, 0] }),
-          transform: [
-            { translateY: fall.interpolate({ inputRange: [0, 1], outputRange: [0, size * 0.34] }) },
-          ],
-        },
-      ]}
-    >
-      <Layer>
-        {round ? (
-          <G fill={colour}>
-            <Circle cx={16} cy={24} r={1.9} />
-            <Circle cx={22} cy={20} r={1.9} />
-            <Circle cx={27} cy={26} r={1.9} />
-          </G>
-        ) : (
-          <Path d="M13 22q-3 5 0 6q3 -1 0 -6ZM21 19q-3 5 0 6q3 -1 0 -6ZM27 25q-3 5 0 6q3 -1 0 -6Z" fill={colour} />
-        )}
-      </Layer>
-    </Animated.View>
+    <>
+      {runs.map((pose, i) => (
+        <Animated.View key={i} style={[StyleSheet.absoluteFill, pose]}><Layer source={source} /></Animated.View>
+      ))}
+    </>
   );
 };
 
+const Sprout = () => (
+  <Breeze style={StyleSheet.absoluteFill} origin="33% 82%" degrees={2.4} duration={7000}><Layer source={ART.sprout} /></Breeze>
+);
+
 const Water = ({ size }: { size: number }) => {
-  const tip = useLoop(2600, { swing: true });
+  const tip = useLoop(3200, { swing: true });
   return (
     <>
-      <Layer><Ground /><Sprout /></Layer>
-      <Drip size={size} colour={ink.water} delay={0} />
-      <Drip size={size} colour={ink.water} delay={550} />
+      <Sprout />
+      <Stream size={size} source={ART.drops} />
       <Animated.View
         style={[
-          StyleSheet.absoluteFill,
+          place(size, 21, -1, 45, 34.4),
           {
-            transformOrigin: '75% 30%',
-            transform: [{ rotate: tip.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '-16deg'] }) }],
+            transformOrigin: '70% 60%',
+            transform: [{ rotate: tip.interpolate({ inputRange: [0, 1], outputRange: ['-14deg', '-24deg'] }) }],
           },
         ]}
       >
-        <Layer>
-          <Path d="M42 22L25 12" stroke={ink.glazeDeep} strokeWidth={4} strokeLinecap="round" />
-          <Path d="M27 7L20 16" stroke={ink.glazeDeep} strokeWidth={4} strokeLinecap="round" />
-          <Path d="M56 14Q65 18 57 29" stroke={ink.glazeDeep} strokeWidth={3} fill="none" strokeLinecap="round" />
-          <Path d="M39 13H57L58 32Q58 34 56 34H40Q38 34 38 32Z" fill={ink.glaze} />
-          <Path d="M39 19H57.5L57.8 23H38.5Z" fill={ink.waterLight} />
-        </Layer>
+        <Layer source={ART.can} />
       </Animated.View>
     </>
   );
 };
 
-const Light = () => {
-  const turn = useLoop(14000);
+const Light = ({ size }: { size: number }) => {
+  const turn = useLoop(40000);
+  const breath = useLoop(4200, { swing: true });
   return (
     <>
       <Animated.View
         style={[
-          StyleSheet.absoluteFill,
-          { transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] },
+          place(size, -4, -4, 72, 72),
+          {
+            transform: [
+              { rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
+              { scale: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) },
+            ],
+          },
         ]}
       >
-        <Layer>
-          {Array.from({ length: 10 }, (_, i) => (
-            <Path key={i} d="M29 14L32 4L35 14Z" transform={`rotate(${i * 36} 32 32)`} fill={ink.marigoldDeep} />
-          ))}
-        </Layer>
+        <Layer source={ART.halo} />
       </Animated.View>
-      <Layer>
-        <Circle cx={32} cy={32} r={14.5} fill={ink.sun} />
-        <Path d="M26 31q2 -2.5 4 0M34 31q2 -2.5 4 0M27.5 36q4.5 4 9 0" stroke={ink.terracottaDeep} strokeWidth={1.8} strokeLinecap="round" fill="none" />
-      </Layer>
+      <View style={place(size, 18, 18, 28, 28)}><Layer source={ART.sun} /></View>
     </>
   );
 };
 
 const Feed = ({ size }: { size: number }) => {
-  const shake = useLoop(700, { swing: true });
+  const shake = useLoop(1500, { swing: true });
   return (
     <>
-      <Layer><Ground /><Sprout /></Layer>
-      <Drip size={size} colour={ink.marigoldDeep} round delay={0} />
-      <Drip size={size} colour={ink.marigoldDeep} round delay={550} />
+      <Sprout />
+      <Stream size={size} source={ART.granules} duration={1000} />
       <Animated.View
         style={[
-          StyleSheet.absoluteFill,
+          place(size, 11, -17, 58, 58),
           {
-            transformOrigin: '80% 25%',
-            transform: [{ rotate: shake.interpolate({ inputRange: [0, 1], outputRange: ['-3deg', '5deg'] }) }],
+            transformOrigin: '80% 40%',
+            transform: [{ rotate: shake.interpolate({ inputRange: [0, 0.4, 0.7, 1], outputRange: ['-2deg', '4deg', '0deg', '6deg'] }) }],
           },
         ]}
       >
-        <Layer>
-          <Path d="M40 15L58 9" stroke={ink.terracottaDeep} strokeWidth={5} strokeLinecap="round" />
-          <Path d="M18 15Q28 6 42 11L43 18Q32 24 20 20Z" fill={ink.terracotta} />
-          <Path d="M18 15Q30 10 41 13Q32 20 19 18Z" fill={ink.soil} />
-        </Layer>
+        <Layer source={ART.scoop} />
       </Animated.View>
     </>
   );
 };
 
-const Prune = () => {
-  const snip = useLoop(1500, { swing: true });
-  const blade = (from: string, to: string) => ({
-    transformOrigin: '50% 50%',
-    transform: [{ rotate: snip.interpolate({ inputRange: [0, 0.6, 1], outputRange: [from, from, to] }) }],
+const Prune = ({ size }: { size: number }) => {
+  const snip = useLoop(2200, { swing: true });
+  // Held open, then one quick close: a cut is a decision, not a flutter.
+  const half = (open: number) => ({
+    transformOrigin: '50% 51.8%',
+    transform: [{ rotate: snip.interpolate({ inputRange: [0, 0.55, 0.9, 1], outputRange: [`${open}deg`, `${open}deg`, '0deg', '0deg'] }) }],
   });
   return (
     <>
-      <Layer>
-        <Path d="M6 14Q20 22 34 12" stroke={ink.stem} strokeWidth={3} strokeLinecap="round" fill="none" />
-        <Path d="M12 17Q4 26 10 32Q18 26 12 17Z" fill={ink.leaf} />
-        <Path d="M20 17Q28 4 38 6Q34 17 20 17Z" fill={ink.leafDeep} />
-      </Layer>
-      <Animated.View style={[StyleSheet.absoluteFill, blade('0deg', '-15deg')]}>
-        <Layer>
-          <Path d="M32 32L18 16Q17 24 27 35Z" fill={ink.cementDeep} />
-          <Path d="M32 32L42 45" stroke={ink.coralDeep} strokeWidth={4} strokeLinecap="round" />
-          <Circle cx={45} cy={50} r={6} stroke={ink.coralDeep} strokeWidth={4} fill="none" />
-        </Layer>
-      </Animated.View>
-      <Animated.View style={[StyleSheet.absoluteFill, blade('0deg', '15deg')]}>
-        <Layer>
-          <Path d="M32 32L16 20Q24 18 36 28Z" fill={ink.cement} />
-          <Path d="M32 32L46 40" stroke={ink.coral} strokeWidth={4} strokeLinecap="round" />
-          <Circle cx={52} cy={42} r={6} stroke={ink.coral} strokeWidth={4} fill="none" />
-        </Layer>
-      </Animated.View>
-      <Layer><Circle cx={32} cy={32} r={2.4} fill={ink.disc} /></Layer>
+      <Layer source={ART.cutting} />
+      <View style={[place(size, 22, 6, 31, 62), { transform: [{ rotate: '-32deg' }] }]}>
+        <Animated.View style={[StyleSheet.absoluteFill, half(-15)]}><Layer source={ART.bladeBehind} /></Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, half(13)]}><Layer source={ART.bladeFront} /></Animated.View>
+      </View>
     </>
   );
 };
 
 const Repot = ({ size }: { size: number }) => {
-  const hop = useLoop(2400, { swing: true });
+  const hop = useLoop(3400, { swing: true });
   return (
     <>
       <Animated.View
         style={[
           StyleSheet.absoluteFill,
-          { transform: [{ translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.12] }) }] },
+          {
+            transform: [
+              { translateY: hop.interpolate({ inputRange: [0, 0.25, 1], outputRange: [size * 0.1, size * 0.1, -size * 0.07] }) },
+              { rotate: hop.interpolate({ inputRange: [0, 0.25, 1], outputRange: ['0deg', '0deg', '5deg'] }) },
+            ],
+          },
         ]}
       >
-        <Layer>
-          <Path d="M32 32V20" stroke={ink.stem} strokeWidth={2.8} strokeLinecap="round" />
-          <Path d="M32 24Q18 24 17 12Q31 11 32 24Z" fill={ink.leafDeep} />
-          <Path d="M32 22Q32 8 47 9Q46 22 32 22Z" fill={ink.leaf} />
-          <Path d="M20 31H44Q43 45 32 46Q21 45 20 31Z" fill={ink.soil} />
-          <Path d="M25 36q3 3 1 7M33 35q-2 4 1 8M40 35q-1 4 -3 6" stroke={ink.caudex} strokeWidth={1.3} fill="none" strokeLinecap="round" />
-        </Layer>
+        <Layer source={ART.rootball} />
       </Animated.View>
-      <Layer>
-        <Path d="M15 40H49L46 58Q45.7 60 44 60H20Q18.3 60 18 58Z" fill={ink.terracotta} />
-        <Path d="M21 50l3.5 -3.5l3.5 3.5l3.5 -3.5l3.5 3.5l3.5 -3.5l3.5 3.5" stroke={ink.chalk} strokeWidth={1.6} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-        <Path d="M13 37H51V43H13Z" fill={ink.terracottaLight} />
-      </Layer>
+      <Layer source={ART.pot} />
     </>
   );
 };
@@ -222,17 +189,17 @@ export const CareArt = ({ kind, size = 44, stop = false }: { kind: CareKind; siz
     <Still.Provider value={stop}>
       <View style={[StyleSheet.absoluteFill, stop && { opacity: 0.45 }]}>
         {kind === 'water' && <Water size={size} />}
-        {kind === 'light' && <Light />}
+        {kind === 'light' && <Light size={size} />}
         {kind === 'feed' && <Feed size={size} />}
-        {kind === 'prune' && <Prune />}
+        {kind === 'prune' && <Prune size={size} />}
         {kind === 'repot' && <Repot size={size} />}
       </View>
     </Still.Provider>
     {stop && (
-      <Layer>
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 64 64">
         <Circle cx={32} cy={32} r={24} stroke={colour.accent} strokeWidth={5} fill="none" />
         <Path d="M15 15L49 49" stroke={colour.accent} strokeWidth={5} strokeLinecap="round" />
-      </Layer>
+      </Svg>
     )}
   </View>
 );
@@ -263,10 +230,10 @@ export const WeatherArt = ({ icon, size = 52 }: { icon: IconName; size?: number 
   const sunny = SUNNY.includes(icon);
   const clear = CLEAR.includes(icon);
   const wet = WET.includes(icon);
-  const turn = useLoop(20000, { active: sunny });
-  const drift = useLoop(6000, { swing: true, active: !clear });
+  const turn = useLoop(40000, { active: sunny });
+  const drift = useLoop(7000, { swing: true, active: !clear });
+  const flash = useLoop(4600, { active: icon === 'weatherThunder' });
   if (UNDRAWN.includes(icon)) return <Icon name={icon} size={size * 0.75} color={colour.text2} />;
-  const cloud = wet ? '#8FA9B5' : '#BFD0D8';
   return (
     <View
       style={{ width: size, height: size }}
@@ -274,64 +241,36 @@ export const WeatherArt = ({ icon, size = 52 }: { icon: IconName; size?: number 
       importantForAccessibility="no-hide-descendants"
     >
       {sunny && (
-        <Animated.View
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              transform: [
-                { translateX: clear ? 0 : size * 0.14 },
-                { translateY: clear ? 0 : -size * 0.12 },
-                { rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
-              ],
-            },
-          ]}
-        >
-          <Layer>
-            {Array.from({ length: 10 }, (_, i) => (
-              <Path key={i} d="M29.5 15L32 6L34.5 15Z" transform={`rotate(${i * 36} 32 32)`} fill={ink.marigold} />
-            ))}
-            <Circle cx={32} cy={32} r={13} fill={ink.sun} />
-          </Layer>
-        </Animated.View>
+        <View style={clear ? StyleSheet.absoluteFill : place(size, 17, -7, 50, 50)}>
+          <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }, { scale: 1.2 }] }]}>
+            <Layer source={ART.halo} />
+          </Animated.View>
+          <Image source={ART.sun} style={s.sunDisc} fadeDuration={0} />
+        </View>
       )}
-      {wet && (
-        <>
-          <WeatherDrops size={size} delay={0} />
-          <WeatherDrops size={size} delay={500} />
-        </>
+      {wet && <View style={place(size, 10, 24, 46, 46)}><Stream size={size * 0.72} source={ART.drops} /></View>}
+      {icon === 'weatherThunder' && (
+        <Animated.View
+          style={[place(size, 25, 34, 17, 25.5), { opacity: flash.interpolate({ inputRange: [0, 0.6, 0.63, 0.66, 0.7, 1], outputRange: [1, 1, 0.2, 1, 1, 1] }) }]}
+        >
+          <Layer source={ART.bolt} />
+        </Animated.View>
       )}
       {!clear && (
         <Animated.View
           style={[
-            StyleSheet.absoluteFill,
+            place(size, 1, 17, 60, 24.4),
             { transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-size * 0.03, size * 0.05] }) }] },
           ]}
         >
-          <Layer>
-            <Path d="M16 46Q5 46 5 36.5Q6 28 15 27.5Q18 17 29 18Q39 18 42 27Q55 25 56 36Q56 46 45 46Z" fill={cloud} />
-            {icon === 'weatherThunder' && <Path d="M32 38L25 50H31L28 60L39 46H33L37 38Z" fill={ink.marigold} />}
-          </Layer>
+          <Layer source={wet ? ART.cloudRain : ART.cloud} />
         </Animated.View>
       )}
     </View>
   );
 };
 
-const WeatherDrops = ({ size, delay }: { size: number; delay: number }) => {
-  const fall = useLoop(1000, { delay });
-  return (
-    <Animated.View
-      style={[
-        StyleSheet.absoluteFill,
-        {
-          opacity: fall.interpolate({ inputRange: [0, 0.2, 0.8, 1], outputRange: [0, 1, 1, 0] }),
-          transform: [{ translateY: fall.interpolate({ inputRange: [0, 1], outputRange: [0, size * 0.24] }) }],
-        },
-      ]}
-    >
-      <Layer>
-        <Path d="M20 42l-2 6M32 40l-2 6M44 42l-2 6" stroke={ink.water} strokeWidth={3} strokeLinecap="round" />
-      </Layer>
-    </Animated.View>
-  );
-};
+const s = StyleSheet.create({
+  fill: { width: '100%', height: '100%' },
+  sunDisc: { position: 'absolute', left: '29%', top: '29%', width: '42%', height: '42%' },
+});

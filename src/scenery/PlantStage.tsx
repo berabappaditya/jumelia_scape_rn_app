@@ -3,7 +3,7 @@ import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-n
 import Svg, { Circle } from 'react-native-svg';
 import { Butterfly } from './Butterfly';
 import { PottedPlant } from './plants';
-import { ink, tintFor } from './palette';
+import { tintFor } from './palette';
 
 const WALL = require('../../assets/scenery/wall.webp');
 
@@ -24,8 +24,8 @@ export const PlantStage = ({
   <View style={[{ backgroundColor: tintFor(plantId), minHeight: 176, overflow: 'hidden' }, style]}>
     <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
       <Svg style={s.light} width={230} height={230} viewBox="0 0 230 230">
-        <Circle cx={115} cy={115} r={112} fill={ink.white} opacity={0.35} />
-        <Circle cx={115} cy={115} r={82} fill={ink.white} opacity={0.45} />
+        <Circle cx={115} cy={115} r={112} fill="#FFFFFF" opacity={0.35} />
+        <Circle cx={115} cy={115} r={82} fill="#FFFFFF" opacity={0.45} />
       </Svg>
       <View style={s.ledge}><Image source={WALL} style={s.wall} fadeDuration={0} /></View>
       <View style={s.plant}><PottedPlant plantId={plantId} width={136} /></View>

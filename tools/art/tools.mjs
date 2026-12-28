@@ -66,7 +66,11 @@ export const handFork = () =>
     );
   })(), { a: -36 });
 
-export const secateurs = () => {
+/**
+ * In two halves, which open about the pivot at (0, 6). The first half is the one
+ * behind. `secateurs` puts them together.
+ */
+export const secateurHalves = () => {
   const grip = (s, c) => {
     const d = `M${s * 3} 4C${s * 10} 16 ${s * 27} 36 ${s * 29} 62C${s * 30} 80 ${s * 24} 96 ${s * 16} 101C${s * 9} 101 ${s * 9} 93 ${s * 12} 84C${s * 17} 66 ${s * 11} 46 ${s * -4} 20Z`;
     return (
@@ -75,19 +79,27 @@ export const secateurs = () => {
       times(7, (i) => `<path d="M${s * (16 + i * 0.4)} ${52 + i * 5.6}l${s * 6} ${-1.6}" stroke="${shade(c, 0.45)}" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>`)
     );
   };
-  return at(0, 6, (
+  return {
+    behind:
     grip(1, '#d8402f') +
     // The hooked anvil blade, behind.
-    `<path d="M-9 8C-17 -8 -28 -22 -29 -44C-29 -56 -23 -66 -14 -71C-19 -58 -18 -46 -9 -34C-3 -26 6 -14 8 2Z" fill="${across([[0, '#6d7f8a'], [0.4, '#aab8c0'], [1, '#56676f']], [-30, 0, 8, 0])}"/>` +
+    `<path d="M-9 8C-17 -8 -28 -22 -29 -44C-29 -56 -23 -66 -14 -71C-19 -58 -18 -46 -9 -34C-3 -26 6 -14 8 2Z" fill="${across([[0, '#6d7f8a'], [0.4, '#aab8c0'], [1, '#56676f']], [-30, 0, 8, 0])}"/>`,
+    front:
     grip(-1, '#e24a35') +
     // The cutting blade: a dark bevel under a bright edge.
     `<path d="M10 9C17 -6 22 -30 13 -57C8 -72 -3 -86 -13 -95C-16 -74 -14 -44 -5 -18C-3 -8 -4 0 -7 6Z" fill="${across([[0, '#e9eff2'], [0.3, '#b4c1c9'], [0.62, '#f4f8fa'], [1, '#7e909b']], [-14, -40, 20, -30])}"/>` +
     '<path d="M-13 -95C-16 -74 -14 -44 -5 -18L-1 -20C-9 -44 -11 -72 -13 -95Z" fill="#fff"/><path d="M12 -8C17 -26 16 -42 10 -57" stroke="#fff" stroke-width="1.8" fill="none" opacity="0.7" stroke-linecap="round"/>' +
+    `<circle r="12" cy="6" fill="${radial([[0, '#f4f7f8'], [0.6, '#a5b3bb'], [1, '#566770']], [0.35, 0.3, 0.8])}"/><circle r="6.5" cy="6" fill="${radial([[0, '#ffe9a8'], [0.6, '#d5a03c'], [1, '#855c18']], [0.35, 0.3, 0.8])}"/><path d="M-3.5 8.5L3.5 3.5" stroke="#5f400e" stroke-width="1.6"/>`,
+    spring:
     // Volute spring between the grips.
     times(6, (i) => `<ellipse cx="0" cy="${31 + i * 4.4}" rx="${7.5 - i * 0.5}" ry="2.5" fill="none" stroke="${i % 2 ? '#8a9aa4' : '#dbe3e7'}" stroke-width="1.8"/>`) +
-    `<circle r="12" cy="6" fill="${radial([[0, '#f4f7f8'], [0.6, '#a5b3bb'], [1, '#566770']], [0.35, 0.3, 0.8])}"/><circle r="6.5" cy="6" fill="${radial([[0, '#ffe9a8'], [0.6, '#d5a03c'], [1, '#855c18']], [0.35, 0.3, 0.8])}"/><path d="M-3.5 8.5L3.5 3.5" stroke="#5f400e" stroke-width="1.6"/>` +
-    '<path d="M12 74Q0 84 -12 74" stroke="#3b2a28" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M12 73Q0 82.5 -12 73" stroke="#8a6a60" stroke-width="0.9" fill="none"/>'
-  ), { a: 24 });
+    '<path d="M12 74Q0 84 -12 74" stroke="#3b2a28" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M12 73Q0 82.5 -12 73" stroke="#8a6a60" stroke-width="0.9" fill="none"/>',
+  };
+};
+
+export const secateurs = () => {
+  const { behind, front, spring } = secateurHalves();
+  return at(0, 6, behind + spring + front, { a: 24 });
 };
 
 /** Origin at the middle of the body; the spout points left. */

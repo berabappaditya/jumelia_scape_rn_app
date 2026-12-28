@@ -54,6 +54,7 @@ this folder, and share a URL.
 | `npm run content` | Compiles `data/seed/plants/*.yaml` → `src/content/plants.json` |
 | `npm run check` | Rebuilds content, then asserts the safety invariants below |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run art:scenery` | Repaints the app's pictures into `assets/` from the scripts in `tools/art/` |
 | `npm run build:web` | Static web build into `dist/` — deployable to Vercel or Netlify |
 
 ## How it is put together
@@ -72,6 +73,7 @@ app/
 │   ├── motion.tsx           animation helpers; all stop for "reduce motion"
 │   └── theme.ts             design tokens
 └── tools/
+    ├── art/                 the drawing kit; every painted layer in assets/ comes from it
     ├── build-content.mjs    YAML → JSON, with safety filters
     └── check-content.mjs    asserts the filters actually worked
 ```

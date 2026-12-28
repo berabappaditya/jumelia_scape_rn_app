@@ -17,10 +17,10 @@ import type { ImageSourcePropType } from 'react-native';
  * **This file is the single swap point.** Real licensed photographs replace the
  * map below and nothing else in the app changes.
  *
- * The illustrations themselves are authored in `tools/gen-plants.py` — Python
- * that writes SVG and rasterises it with cairosvg. Edit the Python and re-run
- * `npm run art`; never touch a PNG directly, because the next person to run the
- * generator will silently overwrite it.
+ * The illustrations themselves are drawn by `tools/art/plants.mjs` and written by
+ * `tools/art/shop.mjs`. Edit the scripts and run `npm run art:scenery`; never
+ * touch a picture directly, because the next person to run them will silently
+ * overwrite it.
  */
 
 export const plantArt: Record<string, ImageSourcePropType> = {

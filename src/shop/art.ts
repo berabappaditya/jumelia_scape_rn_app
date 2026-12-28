@@ -3,7 +3,7 @@ import { artFor } from '../art';
 import type { Product } from './catalogue';
 
 /**
- * Shop pictures. Tools are drawn in `tools/gen-shop.py`; plants reuse the
+ * Shop pictures. Tools are drawn in `tools/art/tools.mjs`; plants reuse the
  * illustration of the plant record they belong to. Real product photographs
  * replace the map below and nothing else changes.
  */

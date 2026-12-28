@@ -273,8 +273,9 @@ function Tool({ tool, k, running, plant, surface }: { tool: ToolName; k: number;
     case 'can':
       return (
         <>
-          {pour({ source: ART.dropsWater, x: plant ? 160 : 134, y: plant ? 46 : 34, w: 40, h: 30, fall: plant ? 52 : 40 })}
-          <Part k={k} x={plant ? 190 : 164} y={plant ? 2 : -10} w={110} h={84} style={{ transformOrigin: '60% 60%', transform: [{ rotate: tilt(3, -24) }] }}>
+          {pour({ source: ART.dropsWater, x: plant ? 170 : 134, y: plant ? 92 : 34, w: 40, h: 30, fall: plant ? 24 : 40 })}
+          {/* On a plant it waters the soil, not the flowers. */}
+          <Part k={k} x={plant ? 206 : 164} y={plant ? 48 : -10} w={110} h={84} style={{ transformOrigin: '60% 60%', transform: [{ rotate: tilt(3, -24) }] }}>
             <Fill source={ART.can} />
           </Part>
         </>

@@ -159,25 +159,6 @@ export const butterflyBody = () =>
   '<path d="M0 -6Q-1 -12 -4 -14M0 -6Q1 -12 4 -14" stroke="#3a2620" stroke-width="0.5" fill="none"/><circle cx="-4" cy="-14" r="0.7" fill="#3a2620"/><circle cx="4" cy="-14" r="0.7" fill="#3a2620"/>' +
   `<ellipse cy="1" rx="1.5" ry="8" fill="${across([[0, '#8a6248'], [1, '#2c1a18']], [-1.5, 0, 1.5, 0])}"/><circle cy="-6.5" r="1.7" fill="#3a2620"/>`;
 
-/** A house sparrow standing on the wall, facing left: 50 × 44. */
-export const sparrow = () => {
-  const q = rng(12);
-  const feather = (x, y, a, l, w, c) => at(x, y, leaf({ l, w, c, shape: 'oval', veins: 0, gloss: 0 }), { a });
-  return (
-    contact(24, 42, 12, 1.8, 0.4) +
-    '<path d="M21 34L19.5 42M27 34L27.5 42M19.5 42h-3.500M19.5 42h2M27.5 42h-3.500M27.5 42h2" stroke="#a8705a" stroke-width="1" stroke-linecap="round" fill="none"/>' +
-    feather(33, 27, 104, 16, 4.6, '#6d4c38') + feather(33, 28, 110, 15, 4, '#8a6248') +
-    `<path d="M9 14Q10 6 18 6.500Q25 7.5 27 15Q37 20 36 28Q32 37 23 36.500Q12 35 11.5 24Q12 19 9 14Z" fill="${radial([[0, '#fdf3e2'], [0.5, '#e3d2bb'], [1, '#a78e76']], [0.25, 0.55, 0.8])}"/>` +
-    `<path d="M9.5 12Q11 5.6 18 6Q26 7.5 27.5 15.500Q22 15 19 10.500Q14 9 9.5 12Z" fill="${linear([[0, '#a86a48'], [0.5, '#8b5236'], [1, '#6a3d2a']])}"/><path d="M12 9Q15 6.5 19 7.600Q17 9.6 12 9Z" fill="#8f8f92"/>` +
-    '<path d="M8.5 15Q11 14.5 12.5 17Q14 22 12.5 24.500Q9.5 22 10 18Z" fill="#3d2f2c"/>' +
-    `<path d="M9.6 11.600L3.5 14.200L9.4 15.600Z" fill="${linear([[0, '#6b625e'], [1, '#2f2a2a']], [0, 0, 0, 1])}"/>` +
-    '<circle cx="13.4" cy="12.6" r="1.5" fill="#1d1513"/><circle cx="13" cy="12.1" r="0.5" fill="#fff"/>' +
-    times(6, (i) => feather(20 + i * 1.6, 18 + i * 1.1, 118 - i * 3, 17 - i, 5, i % 2 ? '#a9704a' : '#6d4630')) +
-    '<path d="M22 21.500Q26 22 28 25.5" stroke="#fdf3e2" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
-    times(40, () => `<path d="M${n(q(14, 26))} ${n(q(24, 34))}l${n(q(0.4, 1))} ${n(q(0.8, 1.8))}" stroke="#8f7660" stroke-width="0.35" opacity="0.6"/>`)
-  );
-};
-
 /** A kite of a bird, far off, wings raised: 30 × 14. Flaps by squashing. */
 export const farBird = () =>
   `<path d="M15 9Q11 1 1 2.500Q8 4.5 13 11Q15 13 17 11Q22 4.5 29 2.500Q19 1 15 9Z" fill="${linear([[0, '#5f6f74'], [1, '#26363c']], [0, 0, 0, 1])}"/>`;
