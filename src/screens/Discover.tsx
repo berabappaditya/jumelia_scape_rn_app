@@ -5,6 +5,7 @@ import { useLang } from '../i18n';
 import { plants, primaryName, secondaryName, type Plant } from '../content';
 import { Pill, Button, AppHeader } from '../components/ui';
 import { PlantCard } from '../components/garden';
+import { CompostEntry } from '../components/compost/CompostEntry';
 
 /**
  * Discover — the catalogue.
@@ -18,10 +19,12 @@ export default function Discover({
   garden,
   onAdd,
   onOpen,
+  onOpenCompost,
 }: {
   garden: Plant[];
   onAdd: (p: Plant) => void;
   onOpen: (p: Plant) => void;
+  onOpenCompost: () => void;
 }) {
   const { t, lang, term } = useLang();
   const inGarden = new Set(garden.map((g) => g.id));
@@ -31,6 +34,7 @@ export default function Discover({
       <AppHeader title={t.catalogue} subtitle={t.catalogueBody} />
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <CompostEntry onPress={onOpenCompost} />
         {plants.map((p) => {
           const added = inGarden.has(p.id);
           const name = primaryName(p, lang);

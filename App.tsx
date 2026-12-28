@@ -12,6 +12,7 @@ import Season from './src/screens/Season';
 import Discover from './src/screens/Discover';
 import Settings from './src/screens/Settings';
 import PlantDetail from './src/screens/PlantDetail';
+import Compost from './src/screens/Compost';
 
 /**
  * Four bottom-nav destinations (D12) — My Garden, Season, Discover, Settings.
@@ -39,6 +40,7 @@ function Shell() {
   const scale = typeFor(lang);
   const [tab, setTab] = useState<Tab>('garden');
   const [detail, setDetail] = useState<Plant | null>(null);
+  const [compost, setCompost] = useState(false);
 
   // Seeded with the two best-documented plants so the first screen is never
   // empty for someone being shown the app. A real first run starts empty and
@@ -68,6 +70,8 @@ function Shell() {
       <View style={s.body}>
         {detail ? (
           <PlantDetail plant={detail} onBack={() => setDetail(null)} />
+        ) : compost ? (
+          <Compost onBack={() => setCompost(false)} />
         ) : tab === 'garden' ? (
           <Garden garden={garden} onOpen={openDetail} onDiscover={() => setTab('discover')} />
         ) : tab === 'season' ? (
@@ -79,7 +83,7 @@ function Shell() {
             onRequestLocation={requestLocation}
           />
         ) : tab === 'discover' ? (
-          <Discover garden={garden} onAdd={addToGarden} onOpen={openDetail} />
+          <Discover garden={garden} onAdd={addToGarden} onOpen={openDetail} onOpenCompost={() => setCompost(true)} />
         ) : (
           <Settings
             location={location}
@@ -91,12 +95,13 @@ function Shell() {
 
       <View style={s.tabBar}>
         {tabs.map((item) => {
-          const active = tab === item.key && !detail;
+          const active = tab === item.key && !detail && !compost;
           return (
             <Pressable
               key={item.key}
               onPress={() => {
                 setDetail(null);
+                setCompost(false);
                 setTab(item.key);
               }}
               accessibilityRole="tab"

@@ -11,6 +11,7 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.2",
+    "react-native-svg": "15.15.4",
     "react-native-web": "^0.21.2"
   },
   "devDependencies": {
@@ -22,7 +23,7 @@
   "scripts": {
     "art": "python3 tools/gen-brand.py && python3 tools/gen-plants.py",
     "content": "node tools/build-content.mjs",
-    "check": "node tools/build-content.mjs && node tools/check-content.mjs && node tools/check-i18n.mjs --strict",
+    "check": "node tools/build-content.mjs && node tools/check-content.mjs && node tools/check-compost.mjs && node tools/check-i18n.mjs --strict",
     "typecheck": "tsc --noEmit",
     "prestart": "npm run content",
     "start": "expo start",

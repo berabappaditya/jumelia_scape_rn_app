@@ -83,6 +83,12 @@ Plant Detail is Now / Season / Guide. Nothing in Guide carries a date; if a piec
 of content needs one it belongs in Season. That single test is what stops the
 Guide silently turning back into a schedule.
 
+**Compost guides are the exception.** They belong to no plant, so they are
+authored directly in `src/content/compost.ts`, opened from a card in Discover, and
+checked by `tools/check-compost.mjs`. Each step names a small scene that
+`src/components/compost/Scene.tsx` draws and animates, so a new recipe needs data
+and not new artwork. Recipe sources are listed at the top of the content file.
+
 ## What the build deliberately excludes
 
 `build-content.mjs` drops content at compile time rather than hiding it in the

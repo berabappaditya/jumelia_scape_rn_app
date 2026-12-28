@@ -181,6 +181,65 @@ export const hi: Translation = {
   // 🔍 Everything below this line is still missing and falls back to English:
   //    the guide labels, the controlled vocabulary, the Discover screen, the
   //    provenance strings. Run `npm run i18n` for the exact list.
+
+  // ---- Compost ----------------------------------------------------------
+  compost: {
+    title: 'खुद खाद बनाएँ',
+    subtitle: 'रसोई और बगीचे के कचरे से पौधों का भोजन',
+    entryBody: (n: number) => `चित्रों के साथ ${num(n, 'hi')} तरीके, पत्तों की खाद से पंचगव्य तक`,
+    have: 'घर में क्या है?',
+    haveAll: 'सब दिखाएँ',
+    haveLeaves: 'सूखे पत्ते',
+    haveScraps: 'सब्ज़ी के छिलके',
+    haveDung: 'गोबर',
+    haveQuick: 'जल्दी चाहिए',
+    composts: 'मिट्टी के लिए खाद',
+    liquids: 'तरल खाद',
+    compostsNote: 'गमले की मिट्टी में मिलाएँ। धीरे काम करती है।',
+    liquidsNote: 'पानी में घोलकर दें। तेज़ असर करती है, इसलिए नापकर दें।',
+    ready: 'तैयार होने में',
+    effort: 'मेहनत',
+    smell: 'गंध',
+    effortLevel: { easy: 'आसान', some: 'हफ़्ते में कुछ मिनट', daily: 'रोज़ थोड़ा' },
+    smellLevel: { none: 'नहीं', mild: 'हल्की', strong: 'तेज़' },
+    days: (min: number, max: number) =>
+      min === max ? `${num(min, 'hi')} दिन` : `${num(min, 'hi')}–${num(max, 'hi')} दिन`,
+    months: (min: number, max: number) =>
+      min === max ? `${num(min, 'hi')} महीने` : `${num(min, 'hi')}–${num(max, 'hi')} महीने`,
+    batch: 'कितनी बनानी है?',
+    needs: 'क्या चाहिए',
+    orElse: 'नहीं मिल रहा?',
+    steps: 'बनाने का तरीका',
+    stepOf: (n: number, total: number) => `चरण ${num(n, 'hi')} / ${num(total, 'hi')}`,
+    day: (n: number) => `दिन ${num(n, 'hi')}`,
+    dayRange: (from: number, to: number) => `दिन ${num(from, 'hi')} से ${num(to, 'hi')}`,
+    why: 'क्यों?',
+    next: 'अगला चरण',
+    previous: 'पिछला चरण',
+    seeReady: 'हो गया। फिर से देखें',
+    isReady: 'क्या तैयार है?',
+    use: 'कैसे दें',
+    feed: 'खाद',
+    water: 'पानी',
+    compostParts: (n: number) => `${num(n, 'hi')} भाग खाद`,
+    mixParts: (n: number) => `${num(n, 'hi')} भाग गमले की मिट्टी`,
+    often: 'कितने दिन में',
+    keeps: 'कितने दिन रखें',
+    problems: 'कुछ गड़बड़ लगे तो',
+    keepOut: 'ये कभी न डालें',
+    summer: 'गर्मी में',
+    monsoon: 'बारिश में',
+    careful: 'सावधान',
+    unit: {
+      g: (n: string) => `${n} ग्राम`,
+      kg: (n: string) => `${n} किलो`,
+      ml: (n: string) => `${n} मिली`,
+      l: (n: string) => `${n} लीटर`,
+      count: (n: string) => n,
+      bucket: (n: string) => `${n} बाल्टी`,
+      handful: (n: string) => `${n} मुट्ठी`,
+    },
+  },
 };
 
 export default hi;
