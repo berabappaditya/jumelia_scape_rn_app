@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { colour } from '../theme';
-import { Layer, useReducedMotion } from './motion';
+import { Layer, useClock, useReducedMotion } from './motion';
 import { SCENE_H, SCENE_W } from './parts';
 import type { PlantKind } from './plants';
 import { buildScene, type SceneSpec } from './scenes';
@@ -28,7 +28,8 @@ export function Scene({
 }) {
   const [width, setWidth] = useState(0);
   const reduced = useReducedMotion();
-  const layers = useMemo(() => buildScene(spec, plant), [spec, plant]);
+  const { layers, ms = 5200, pose = 0.5 } = useMemo(() => buildScene(spec, plant), [spec, plant]);
+  const clock = useClock(ms, pose, !animated || reduced);
   return (
     <View
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
@@ -38,12 +39,7 @@ export function Scene({
       importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
       style={{ width: '100%', aspectRatio: SCENE_W / SCENE_H, borderRadius: radius, overflow: 'hidden', backgroundColor: colour.surface2 }}
     >
-      {width > 0 &&
-        layers.map((l, i) => (
-          <Layer key={i} motion={l.motion} width={width} still={!animated || reduced}>
-            {l.node}
-          </Layer>
-        ))}
+      {width > 0 && layers.map((l, i) => <Layer key={i} layer={l} clock={clock} width={width} />)}
     </View>
   );
 }

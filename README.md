@@ -55,6 +55,7 @@ this folder, and share a URL.
 | `npm run check` | Rebuilds content, then asserts the safety invariants below |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run art:scenery` | Repaints the app's pictures into `assets/` from the scripts in `tools/art/` |
+| `npm run art:lessons` | Repaints the lesson pictures (`tools/art/lessons/`) → `assets/lessons/*.webp` and `src/illustrations/sprites.ts` |
 | `npm run build:web` | Static web build into `dist/` — deployable to Vercel or Netlify |
 
 ## How it is put together
