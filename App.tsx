@@ -9,7 +9,7 @@ import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
 import { colour, space, hairline, radius, typeFor } from './src/theme';
 import { rituForMonth } from './src/care/ritu';
 import { nativeDriver, useReduceMotion } from './src/motion';
-import { SCENE, tintFor } from './src/scenery/palette';
+import { SKY, tintFor } from './src/scenery/palette';
 import { LanguageProvider, useLang } from './src/i18n';
 import { plants, type Plant } from './src/content';
 import { Icon } from './src/components/icon';
@@ -120,7 +120,7 @@ function Shell() {
     ? tintFor(detail.id)
     : tab === 'discover' || tab === 'shop'
       ? colour.bg
-      : SCENE[rituForMonth(new Date().getMonth() + 1)].skyTop;
+      : SKY[rituForMonth(new Date().getMonth() + 1)];
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: top }]}>

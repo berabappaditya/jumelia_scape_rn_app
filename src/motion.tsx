@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useSyncExternalStore } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -113,6 +113,67 @@ export const Sway = ({
 }) => {
   const value = useLoop(duration, { swing: true, delay });
   const rotate = value.interpolate({ inputRange: [0, 1], outputRange: [`${-degrees}deg`, `${degrees}deg`] });
+  return (
+    <Animated.View style={[style, { transformOrigin: origin, transform: [{ rotate }] }]}>{children}</Animated.View>
+  );
+};
+
+/**
+ * Follows a curve instead of a straight line: `path` gives the pose at any point
+ * of the loop, and the native thread plays it back. `phase` starts part-way
+ * round, so a flock or a fall of petals is already spread out on the first frame
+ * and stays spread out when motion is off.
+ *
+ * Where the end of `path` does not meet its start, the jump is instant, so hide
+ * it with opacity or keep it off the screen.
+ */
+export function along(value: Animated.Value, path: (t: number) => number, phase?: number): Animated.AnimatedInterpolation<number>;
+export function along(value: Animated.Value, path: (t: number) => number, phase: number, unit: 'deg'): Animated.AnimatedInterpolation<string>;
+export function along(value: Animated.Value, path: (t: number) => number, phase = 0, unit?: 'deg') {
+  const start = ((phase % 1) + 1) % 1;
+  const seam = 1 - start;
+  const points: [number, number][] = [];
+  for (let i = 0; i <= 32; i++) {
+    const at = i / 32;
+    if (Math.abs(at - seam) > 0.0005) points.push([at, path((at + start) % 1)]);
+  }
+  if (start > 0) points.push([seam - 0.0002, path(1)], [seam + 0.0002, path(0)]);
+  else points.push([1, path(1)]);
+  points.sort((a, b) => a[0] - b[0]);
+  const inputRange = points.map(([at]) => at);
+  const poses = points.map(([, pose]) => pose);
+  return unit
+    ? value.interpolate({ inputRange, outputRange: poses.map((v) => `${v.toFixed(3)}${unit}`) })
+    : value.interpolate({ inputRange, outputRange: poses });
+}
+
+const TAU = Math.PI * 2;
+
+/** Wind is never one even swing: a slow lean, with quicker shivers on top. */
+const gust = (t: number) =>
+  0.62 * Math.sin(TAU * t) + 0.28 * Math.sin(TAU * 2 * t + 1.1) + 0.16 * Math.sin(TAU * 5 * t + 2.4);
+
+/**
+ * Moves its children as a plant moves in wind. Neighbours given slightly later
+ * phases bend one after another, so a gust can be seen crossing the terrace.
+ */
+export const Breeze = ({
+  children,
+  degrees = 2,
+  phase = 0,
+  duration = 9000,
+  origin = '50% 100%',
+  style,
+}: {
+  children: React.ReactNode;
+  degrees?: number;
+  phase?: number;
+  duration?: number;
+  origin?: string;
+  style?: StyleProp<ViewStyle>;
+}) => {
+  const wind = useLoop(duration);
+  const rotate = useMemo(() => along(wind, (t) => degrees * gust(t), phase, 'deg'), [degrees, phase, wind]);
   return (
     <Animated.View style={[style, { transformOrigin: origin, transform: [{ rotate }] }]}>{children}</Animated.View>
   );

@@ -24,14 +24,14 @@ import type { ImageSourcePropType } from 'react-native';
  */
 
 export const plantArt: Record<string, ImageSourcePropType> = {
-  rosa: require('../assets/plants/rosa.png'),
-  'jasminum-sambac': require('../assets/plants/jasminum-sambac.png'),
-  'bougainvillea-glabra': require('../assets/plants/bougainvillea-glabra.png'),
-  'gerbera-jamesonii': require('../assets/plants/gerbera-jamesonii.png'),
-  'adenium-obesum': require('../assets/plants/adenium-obesum.png'),
+  rosa: require('../assets/plants/rosa.webp'),
+  'jasminum-sambac': require('../assets/plants/jasminum-sambac.webp'),
+  'bougainvillea-glabra': require('../assets/plants/bougainvillea-glabra.webp'),
+  'gerbera-jamesonii': require('../assets/plants/gerbera-jamesonii.webp'),
+  'adenium-obesum': require('../assets/plants/adenium-obesum.webp'),
 };
 
-const generic = require('../assets/plants/generic.png') as ImageSourcePropType;
+const generic = require('../assets/plants/generic.webp') as ImageSourcePropType;
 
 /** A plant's illustration, falling back to the generic one for any new record. */
 export const artFor = (plantId: string): ImageSourcePropType => plantArt[plantId] ?? generic;

@@ -8,12 +8,12 @@ import type { Product } from './catalogue';
  * replace the map below and nothing else changes.
  */
 const toolArt: Record<string, ImageSourcePropType> = {
-  secateurs: require('../../assets/shop/secateurs.png'),
-  trowel: require('../../assets/shop/trowel.png'),
-  'hand-fork': require('../../assets/shop/hand-fork.png'),
-  'watering-can': require('../../assets/shop/watering-can.png'),
-  sprayer: require('../../assets/shop/sprayer.png'),
-  gloves: require('../../assets/shop/gloves.png'),
+  secateurs: require('../../assets/shop/secateurs.webp'),
+  trowel: require('../../assets/shop/trowel.webp'),
+  'hand-fork': require('../../assets/shop/hand-fork.webp'),
+  'watering-can': require('../../assets/shop/watering-can.webp'),
+  sprayer: require('../../assets/shop/sprayer.webp'),
+  gloves: require('../../assets/shop/gloves.webp'),
 };
 
 export const productArt = (p: Product): ImageSourcePropType =>

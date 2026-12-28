@@ -47,47 +47,19 @@ export const ink = {
 } as const;
 
 /**
- * The look of each ritu.
+ * The top of each ritu's sky, matching the paintings in `tools/art/city.mjs`. It
+ * fills whatever a tall scene leaves above them.
  *
  * Every sky is light enough for dark text, including the monsoon, so the title
  * drawn over a scene keeps one ink colour and always clears 4.5:1.
  */
-export type SceneTone = {
-  skyTop: string;
-  skyBottom: string;
-  sun: string;
-  /** Far roofline, then the nearer one. */
-  far: string;
-  near: string;
-  cloud: string;
-  cloudOpacity: number;
-};
-
-export const SCENE: Record<Ritu, SceneTone> = {
-  vasant: {
-    skyTop: '#CDEBF0', skyBottom: '#FFF0D2', sun: '#FFD35C',
-    far: '#C8DDBB', near: '#93BF8B', cloud: '#FFFFFF', cloudOpacity: 0.85,
-  },
-  grishma: {
-    skyTop: '#FFDD91', skyBottom: '#FFF1CC', sun: '#FF9F2E',
-    far: '#F1C58A', near: '#DDA061', cloud: '#FFF9EA', cloudOpacity: 0.6,
-  },
-  varsha: {
-    skyTop: '#B3C9D2', skyBottom: '#DCE8E3', sun: '#EFF3E4',
-    far: '#9FB9B8', near: '#6C9A85', cloud: '#8FA9B5', cloudOpacity: 0.9,
-  },
-  sharad: {
-    skyTop: '#A9DCF2', skyBottom: '#E9F6EC', sun: '#FFD35C',
-    far: '#B9D9C4', near: '#7FB58C', cloud: '#FFFFFF', cloudOpacity: 1,
-  },
-  hemant: {
-    skyTop: '#FAD6B4', skyBottom: '#FFF0D8', sun: '#FFB547',
-    far: '#E3C6A6', near: '#A9B98A', cloud: '#FFFAF1', cloudOpacity: 0.8,
-  },
-  shishir: {
-    skyTop: '#C5DDF0', skyBottom: '#F7ECEA', sun: '#FFDD8A',
-    far: '#C3CFDB', near: '#92AFA5', cloud: '#FFFFFF', cloudOpacity: 0.8,
-  },
+export const SKY: Record<Ritu, string> = {
+  vasant: '#8fd0ea',
+  grishma: '#ffc766',
+  varsha: '#a4bcc8',
+  sharad: '#5fb9ea',
+  hemant: '#f7b98c',
+  shishir: '#a9cdea',
 };
 
 /** The soft colour behind each plant, picked to set off its flowers. */

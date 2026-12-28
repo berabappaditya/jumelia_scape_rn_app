@@ -1,8 +1,11 @@
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import { Butterfly } from './Butterfly';
 import { PottedPlant } from './plants';
 import { ink, tintFor } from './palette';
+
+const WALL = require('../../assets/scenery/wall.webp');
 
 /**
  * One plant on its own ledge, with text beside it. The band is the plant's own
@@ -18,19 +21,15 @@ export const PlantStage = ({
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }) => (
-  <View style={[{ backgroundColor: tintFor(plantId), minHeight: 158, overflow: 'hidden' }, style]}>
+  <View style={[{ backgroundColor: tintFor(plantId), minHeight: 176, overflow: 'hidden' }, style]}>
     <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
       <Svg style={s.light} width={230} height={230} viewBox="0 0 230 230">
         <Circle cx={115} cy={115} r={112} fill={ink.white} opacity={0.35} />
         <Circle cx={115} cy={115} r={82} fill={ink.white} opacity={0.45} />
       </Svg>
-      <View style={s.ledge}>
-        <Svg width="100%" height="100%" viewBox="0 0 100 14" preserveAspectRatio="none">
-          <Path d="M0 0H100V14H0Z" fill={ink.terracottaLight} />
-          <Path d="M0 0H100V5H0Z" fill="#F7DDC0" />
-        </Svg>
-      </View>
-      <View style={s.plant}><PottedPlant plantId={plantId} width={114} /></View>
+      <View style={s.ledge}><Image source={WALL} style={s.wall} fadeDuration={0} /></View>
+      <View style={s.plant}><PottedPlant plantId={plantId} width={136} /></View>
+      <View style={s.air}><Butterfly kind="amber" size={20} left={0} top={0} range={0.6} /></View>
     </View>
     {children}
   </View>
@@ -38,6 +37,8 @@ export const PlantStage = ({
 
 const s = StyleSheet.create({
   light: { position: 'absolute', right: -40, top: -30 },
-  ledge: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 12 },
-  plant: { position: 'absolute', right: 20, bottom: 8 },
+  ledge: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 14, overflow: 'hidden' },
+  wall: { width: 480, height: 34 },
+  plant: { position: 'absolute', right: 8, bottom: 5 },
+  air: { position: 'absolute', right: 128, bottom: 112 },
 });
