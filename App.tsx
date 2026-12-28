@@ -10,21 +10,24 @@ import { useDeviceLocation } from './src/weather/location';
 import Garden from './src/screens/Garden';
 import Season from './src/screens/Season';
 import Discover from './src/screens/Discover';
+import Shop from './src/screens/Shop';
+import type { Product } from './src/shop/catalogue';
 import Settings from './src/screens/Settings';
 import PlantDetail from './src/screens/PlantDetail';
 import Compost from './src/screens/Compost';
 
 /**
- * Four bottom-nav destinations (D12) — My Garden, Season, Discover, Settings.
- * Four because five does not fit at 200 % text scale in Bengali, and three does
- * not cover the ground.
+ * Five bottom-nav destinations — My Garden, Season, Discover, Shop, Settings.
+ * D12 capped this at four because five is tight at 200 % text scale in Bengali.
+ * The shop was added on 2026-12-28 as a section in its own right; labels wrap
+ * rather than truncate, so check that case before adding a sixth.
  *
- * Navigation is plain state rather than a router library. For a POC with four
+ * Navigation is plain state rather than a router library. For a POC with five
  * tabs and one detail screen a router earns nothing, and it is one fewer
  * dependency to fight when this is ported.
  *
  * The tabs carry an icon *and* a label. Never icon-only: these glyphs borrow
- * from a visual idiom the target user may not share, and a bottom bar of four
+ * from a visual idiom the target user may not share, and a bottom bar of five
  * unlabelled pictograms is a guessing game. The icon makes the bar scannable; it
  * does not carry the meaning.
  *
@@ -33,7 +36,7 @@ import Compost from './src/screens/Compost';
  * itself uses, and still clears the 44pt target.
  */
 
-type Tab = 'garden' | 'season' | 'discover' | 'settings';
+type Tab = 'garden' | 'season' | 'discover' | 'shop' | 'settings';
 
 function Shell() {
   const { t, lang } = useLang();
@@ -41,6 +44,9 @@ function Shell() {
   const [tab, setTab] = useState<Tab>('garden');
   const [detail, setDetail] = useState<Plant | null>(null);
   const [compost, setCompost] = useState(false);
+  // Held here so that going back from a care guide opened in the shop returns to
+  // the product it was opened from.
+  const [product, setProduct] = useState<Product | null>(null);
 
   // Seeded with the two best-documented plants so the first screen is never
   // empty for someone being shown the app. A real first run starts empty and
@@ -62,6 +68,7 @@ function Shell() {
     { key: 'garden', label: t.navGarden, icon: 'garden' },
     { key: 'season', label: t.navSeason, icon: 'season' },
     { key: 'discover', label: t.navDiscover, icon: 'discover' },
+    { key: 'shop', label: t.shop, icon: 'shop' },
     { key: 'settings', label: t.navSettings, icon: 'settings' },
   ];
 
@@ -84,6 +91,8 @@ function Shell() {
           />
         ) : tab === 'discover' ? (
           <Discover garden={garden} onAdd={addToGarden} onOpen={openDetail} onOpenCompost={() => setCompost(true)} />
+        ) : tab === 'shop' ? (
+          <Shop product={product} onProduct={setProduct} onOpenPlant={openDetail} />
         ) : (
           <Settings
             location={location}
@@ -102,6 +111,7 @@ function Shell() {
               onPress={() => {
                 setDetail(null);
                 setCompost(false);
+                setProduct(null);
                 setTab(item.key);
               }}
               accessibilityRole="tab"
