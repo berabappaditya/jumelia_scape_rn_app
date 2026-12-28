@@ -26,7 +26,8 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "art": "python3 tools/gen-brand.py && python3 tools/gen-plants.py && python3 tools/gen-shop.py",
+    "art": "python3 tools/gen-brand.py && npm run art:scenery",
+    "art:scenery": "node tools/art/scenery.mjs && node tools/art/shop.mjs && node tools/art/compost.mjs && node tools/art/care.mjs",
     "art:lessons": "node tools/art/lessons/build.mjs",
     "content": "node tools/build-content.mjs",
     "check": "node tools/build-content.mjs && node tools/check-content.mjs && node tools/check-compost.mjs && node tools/check-visual.mjs && node tools/check-i18n.mjs --strict",

@@ -25,7 +25,7 @@ import { LEDGE, TerraceScene } from '../scenery/TerraceScene';
 /** More than this and the pots get too small to recognise. The list has them all. */
 const ON_THE_WALL = 5;
 /** Room kept for the cat, who gives it up once the wall is full. */
-const CAT_WIDTH = 58;
+const CAT_WIDTH = 70;
 
 export default function Garden({
   garden,
@@ -49,7 +49,7 @@ export default function Garden({
   const onWall = garden.slice(0, ON_THE_WALL);
   const catFits = onWall.length <= 3;
   const wall = width - space.md * 2 - (catFits ? CAT_WIDTH + space.lg : 0);
-  const potWidth = Math.min(98, wall / Math.max(onWall.length, 1));
+  const potWidth = Math.min(112, wall / Math.max(onWall.length, 1));
 
   return (
     <View style={s.screen}>
@@ -90,7 +90,7 @@ export default function Garden({
           {!garden.length && (
             <EmptyState
               icon="garden"
-              illustration={<PottedPlant plantId="generic" width={72} />}
+              illustration={<PottedPlant plantId="generic" width={92} />}
               title={t.gardenEmpty}
               body={t.gardenEmptyBody}
               action={<Button label={t.addPlant} onPress={onDiscover} icon="plus" />}

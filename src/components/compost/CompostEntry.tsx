@@ -18,7 +18,7 @@ export function CompostEntry({ onPress }: { onPress: () => void }) {
       accessibilityLabel={t.compost.title}
       style={({ pressed }) => [s.card, pressed && { opacity: motion.pressOpacity }]}
     >
-      <Scene spec={lead.cover} accent={lead.accent} tint={lead.tint} style={s.art} />
+      <Scene spec={lead.cover} tint={lead.tint} style={s.art} />
       <View style={s.text}>
         <View style={{ flex: 1, gap: space.xxs }}>
           <Text style={{ ...type.heading, color: colour.text }}>{t.compost.title}</Text>

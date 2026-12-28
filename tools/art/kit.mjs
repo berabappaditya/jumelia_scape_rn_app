@@ -212,12 +212,21 @@ export const svg = (body, [x, y, w, h]) => {
 
 /**
  * Writes one layer. `box` is the drawing's own coordinates; `width` is the size of
- * the file in pixels, normally three times the largest size it is shown at.
+ * the file in pixels, normally three times the largest size it is shown at. `crop`
+ * keeps part of the box, still in the drawing's coordinates; `width` is then the
+ * width of that part. resvg fails on a blur that is mostly off its canvas, so a
+ * detail of a big picture has to be drawn whole and cropped.
  */
-export const render = async (file, body, box, width, { quality = 84 } = {}) => {
+export const render = async (file, body, box, width, { quality = 84, crop } = {}) => {
   const out = join(ASSETS, file);
   mkdirSync(dirname(out), { recursive: true });
-  const png = new Resvg(svg(body, box), { fitTo: { mode: 'width', value: width } }).render().asPng();
-  await sharp(png).webp({ quality, alphaQuality: 90, effort: 6 }).toFile(out);
+  const k = width / (crop ?? box)[2];
+  const png = new Resvg(svg(body, box), { fitTo: { mode: 'width', value: Math.round(box[2] * k) } }).render().asPng();
+  let image = sharp(png);
+  if (crop) {
+    const [left, top, w, h] = [crop[0] - box[0], crop[1] - box[1], crop[2], crop[3]].map((v) => Math.round(v * k));
+    image = image.extract({ left, top, width: w, height: h });
+  }
+  await image.webp({ quality, alphaQuality: 90, effort: 6 }).toFile(out);
   console.log(`  ${file}  ${Math.round(statSync(out).size / 1024)} KB`);
 };

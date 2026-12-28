@@ -34,7 +34,7 @@ export default function CompostGuide({ guide, onBack }: { guide: Guide; onBack: 
         {isFallback(guide.intro) && <Banner tone="fallback" title={t.fallbackNote} />}
 
         <View style={s.panel}>
-          <Scene spec={guide.cover} accent={guide.accent} tint={guide.tint} />
+          <Scene spec={guide.cover} tint={guide.tint} />
           <View style={s.panelBody}>
             <Body>{L(guide.intro)}</Body>
             <View style={s.facts}>
@@ -113,7 +113,7 @@ export default function CompostGuide({ guide, onBack }: { guide: Guide; onBack: 
         <View style={s.section}>
           <Heading>{c.use}</Heading>
           <View style={s.panel}>
-            <Scene spec={guide.use.scene} accent={guide.accent} tint={guide.tint} />
+            <Scene spec={guide.use.scene} tint={guide.tint} />
             <View style={s.panelBody}>
               <Ratio guide={guide} />
               {guide.use.how.map((line, i) => <Body key={i}>{L(line)}</Body>)}
@@ -198,7 +198,7 @@ function Steps({ guide, scale }: { guide: Guide; scale: number }) {
             transform: [{ translateX: enter.interpolate({ inputRange: [0, 1], outputRange: [36 * from.current, 0] }) }],
           }}
         >
-          <Scene key={i} spec={step.scene} accent={guide.accent} tint={guide.tint} />
+          <Scene key={i} spec={step.scene} tint={guide.tint} />
           <View style={[s.panelBody, { paddingBottom: space.xs }]} accessibilityLiveRegion="polite">
             <View style={s.stepMeta}>
               <Text style={{ ...type.label, color: colour.textMuted }}>{c.stepOf(i + 1, guide.steps.length)}</Text>

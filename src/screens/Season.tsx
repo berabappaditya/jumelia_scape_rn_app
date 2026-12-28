@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
+import { Image, View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { colour, space, radius, typeFor } from '../theme';
 import { useLang } from '../i18n';
 import { evaluate } from '../care/engine';
@@ -12,9 +12,8 @@ import { Icon } from '../components/icon';
 import { Enter, PressScale } from '../motion';
 import { CareArt, PruneArt } from '../scenery/care';
 import { Cat } from '../scenery/Cat';
-import { SCENE } from '../scenery/palette';
 import { PottedPlant } from '../scenery/plants';
-import { LEDGE, TerraceScene } from '../scenery/TerraceScene';
+import { LEDGE, RITU_ART, TerraceScene } from '../scenery/TerraceScene';
 import { useWeather, type WeatherState } from '../weather';
 import type { LocationState } from '../weather/location';
 
@@ -97,9 +96,8 @@ export default function Season({
                   accessibilityState={{ selected: active }}
                   style={s.yearItem}
                 >
-                  <View style={[s.sky, { backgroundColor: SCENE[r].skyTop }, active && s.skyActive]}>
-                    <View style={[s.skySun, { backgroundColor: SCENE[r].sun }]} />
-                    <View style={[s.skyGround, { backgroundColor: SCENE[r].near }]} />
+                  <View style={[s.sky, active && s.skyActive]}>
+                    <Image source={RITU_ART[r]} style={s.skyArt} />
                   </View>
                   <Text
                     style={{
@@ -127,7 +125,7 @@ export default function Season({
           {!garden.length && (
             <EmptyState
               icon="season"
-              illustration={<PottedPlant plantId="generic" width={72} />}
+              illustration={<PottedPlant plantId="generic" width={92} />}
               title={t.gardenEmpty}
               body={t.gardenEmptyBody}
               action={<Button label={t.addPlant} onPress={onDiscover} icon="plus" />}
@@ -242,13 +240,12 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colour.bg },
   content: { paddingHorizontal: space.padScreen, paddingBottom: space.xxl, gap: space.lg },
   sceneText: { paddingHorizontal: space.padScreen, paddingTop: space.md, paddingBottom: 110 },
-  cat: { position: 'absolute', right: 28, bottom: LEDGE - 5, pointerEvents: 'none' },
+  cat: { position: 'absolute', right: 28, bottom: LEDGE - 6, pointerEvents: 'none' },
   year: { flexDirection: 'row', paddingHorizontal: space.md, paddingTop: space.md, paddingBottom: space.lg },
   yearItem: { alignItems: 'center', gap: 3, minHeight: space.touchMin, paddingHorizontal: 1 },
-  sky: { width: 38, height: 38, borderRadius: 19, overflow: 'hidden', borderWidth: 2, borderColor: colour.surface },
+  sky: { width: 46, height: 46, borderRadius: 23, overflow: 'hidden', borderWidth: 2, borderColor: colour.surface },
   skyActive: { borderColor: colour.primary },
-  skySun: { position: 'absolute', width: 12, height: 12, borderRadius: 6, top: 6, right: 7 },
-  skyGround: { position: 'absolute', left: -4, right: -4, height: 24, borderRadius: 20, top: 23 },
+  skyArt: { width: '100%', height: '100%' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' },
   note: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   chips: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },

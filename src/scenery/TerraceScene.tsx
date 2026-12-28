@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Pattern, Rect, Stop } from 'react-native-svg';
+import React, { useMemo, useState } from 'react';
+import { Animated, Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import type { Ritu } from '../components/garden';
-import { Sway, useLoop } from '../motion';
-import { ink, SCENE, type SceneTone } from './palette';
+import { along, Breeze, useLoop } from '../motion';
+import { Butterfly } from './Butterfly';
+import { SKY } from './palette';
 
 /**
  * An Indian rooftop, in whichever ritu it is now.
@@ -15,428 +15,377 @@ import { ink, SCENE, type SceneTone } from './palette';
  * ⚠️ The same limit applies here as to `care/ritu.ts`: the scene shows a season
  * and must never suggest a care action timed to it.
  *
- * Everything still is one SVG that never redraws. Everything moving is a small
- * layer on top of it.
+ * Every part is a painted layer from `tools/art/scenery.mjs`. Only their place
+ * and opacity change, so the whole scene moves without redrawing anything.
  */
 
 /** Height of the parapet the plants stand behind the lip of. */
 export const LEDGE = 30;
 
-/* -------------------------------------------------------------- backdrop ---- */
+const SKY_ART: Record<Ritu, ImageSourcePropType> = {
+  vasant: require('../../assets/scenery/sky-vasant.webp'),
+  grishma: require('../../assets/scenery/sky-grishma.webp'),
+  varsha: require('../../assets/scenery/sky-varsha.webp'),
+  sharad: require('../../assets/scenery/sky-sharad.webp'),
+  hemant: require('../../assets/scenery/sky-hemant.webp'),
+  shishir: require('../../assets/scenery/sky-shishir.webp'),
+};
 
-/** Drawn on a 390-wide grid, anchored to the bottom and cropped at the top. */
-const Backdrop = ({ tone, id, drop }: { tone: SceneTone; id: string; drop: number }) => (
-  <>
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100">
-      <Defs>
-        <LinearGradient id={`sky-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={tone.skyTop} />
-          <Stop offset="0.85" stopColor={tone.skyBottom} />
-        </LinearGradient>
-      </Defs>
-      <Rect width="10" height="100" fill={`url(#sky-${id})`} />
-    </Svg>
-    <Svg
-      style={[StyleSheet.absoluteFill, { transform: [{ translateY: drop }] }]}
-      width="100%"
-      height="100%"
-      viewBox="0 0 390 200"
-      preserveAspectRatio="xMidYMax slice"
-    >
-      {/* Far rooftops, with the black water tanks every Indian skyline has. */}
-      <Path
-        fill={tone.far}
-        d="M-60 200V128H-30V118H-8V128H14V110H46V134H70V96H84V88H104V96H118V126H148V114H186V136H206V102H222V92H244V102H258V130H290V116H330V104H352V134H376V112H408V126H450V200Z"
-      />
-      <Path
-        fill={tone.far}
-        d="M22 110V99Q22 97 24 97H34Q36 97 36 99V110ZM156 114V103Q156 101 158 101H170Q172 101 172 103V114ZM300 116V105Q300 103 302 103H314Q316 103 316 105V116Z"
-      />
-      {/* A coconut palm and a neem break the straight roofline. */}
-      <G stroke={tone.near} strokeLinecap="round" fill="none">
-        <Path d="M352 172Q348 134 358 104" strokeWidth={4} />
-        <Path
-          strokeWidth={4.5}
-          d="M358 104Q344 92 328 102M358 104Q350 86 334 84M358 104Q360 84 372 78M358 104Q374 92 388 98M358 104Q376 104 386 116M358 104Q342 106 334 118"
-        />
-      </G>
-      <Path
-        fill={tone.near}
-        d="M-60 200V150H-20V142H8Q10 122 30 124Q40 108 56 118Q74 114 76 130Q88 136 82 148H112V156H146V146H196V158H226V150H262V158H300V148H340V156H450V200Z"
-      />
-      <Path fill={tone.near} d="M156 146V134Q156 132 158 132H174Q176 132 176 134V146Z" />
-      <G fill={tone.skyBottom} opacity={0.55}>
-        <Path d="M124 164h6v8h-6ZM206 164h6v8h-6ZM238 158h6v8h-6ZM312 158h6v8h-6ZM-0 152h6v8h-6Z" />
-      </G>
-    </Svg>
-  </>
+const CITY_ART: Record<Ritu, ImageSourcePropType> = {
+  vasant: require('../../assets/scenery/city-vasant.webp'),
+  grishma: require('../../assets/scenery/city-grishma.webp'),
+  varsha: require('../../assets/scenery/city-varsha.webp'),
+  sharad: require('../../assets/scenery/city-sharad.webp'),
+  hemant: require('../../assets/scenery/city-hemant.webp'),
+  shishir: require('../../assets/scenery/city-shishir.webp'),
+};
+
+/** A small round picture of each ritu, for choosing between them. */
+export const RITU_ART: Record<Ritu, ImageSourcePropType> = {
+  vasant: require('../../assets/scenery/ritu-vasant.webp'),
+  grishma: require('../../assets/scenery/ritu-grishma.webp'),
+  varsha: require('../../assets/scenery/ritu-varsha.webp'),
+  sharad: require('../../assets/scenery/ritu-sharad.webp'),
+  hemant: require('../../assets/scenery/ritu-hemant.webp'),
+  shishir: require('../../assets/scenery/ritu-shishir.webp'),
+};
+
+const ART = {
+  palm: require('../../assets/scenery/palm.webp'),
+  wall: require('../../assets/scenery/wall.webp'),
+  halo: require('../../assets/scenery/halo.webp'),
+  sun: require('../../assets/scenery/sun.webp'),
+  cloudA: require('../../assets/scenery/cloud-a.webp'),
+  cloudB: require('../../assets/scenery/cloud-b.webp'),
+  monsoon: require('../../assets/scenery/monsoon.webp'),
+  rainNear: require('../../assets/scenery/rain-near.webp'),
+  rainFar: require('../../assets/scenery/rain-far.webp'),
+  splash: require('../../assets/scenery/splash.webp'),
+  mist: require('../../assets/scenery/mist.webp'),
+  bird: require('../../assets/scenery/bird.webp'),
+  kiteA: require('../../assets/scenery/kite-a.webp'),
+  kiteB: require('../../assets/scenery/kite-b.webp'),
+  kiteTail: require('../../assets/scenery/kite-tail.webp'),
+  kashA: require('../../assets/scenery/kash-a.webp'),
+  kashB: require('../../assets/scenery/kash-b.webp'),
+  palash: require('../../assets/scenery/branch-palash.webp'),
+  mango: require('../../assets/scenery/branch-mango.webp'),
+} satisfies Record<string, ImageSourcePropType>;
+
+const FALL = {
+  palash: require('../../assets/scenery/fall-palash.webp'),
+  pink: require('../../assets/scenery/fall-pink.webp'),
+  shiuli: require('../../assets/scenery/fall-shiuli.webp'),
+  amber: require('../../assets/scenery/fall-amber.webp'),
+  rust: require('../../assets/scenery/fall-rust.webp'),
+  olive: require('../../assets/scenery/fall-olive.webp'),
+} satisfies Record<string, ImageSourcePropType>;
+
+const TAU = Math.PI * 2;
+
+const Art = ({ source, width, height, style }: { source: ImageSourcePropType; width: number; height: number; style?: object }) => (
+  <Image source={source} style={[{ width, height }, style]} fadeDuration={0} />
 );
 
-/** The terrace wall: a lime-washed lip over a pierced jaali. Fixed height. */
-const Parapet = () => (
-  <View style={s.parapet}>
-    <Svg width="100%" height="100%">
-      <Defs>
-        <Pattern id="jaali" width={26} height={22} patternUnits="userSpaceOnUse">
-          <Rect width={26} height={22} fill={ink.terracotta} />
-          <Path d="M13 2Q20 6 20 11Q20 16 13 20Q6 16 6 11Q6 6 13 2Z" fill={ink.terracottaDeep} />
-          <Circle cx={0} cy={11} r={2.4} fill={ink.terracottaDeep} />
-          <Circle cx={26} cy={11} r={2.4} fill={ink.terracottaDeep} />
-        </Pattern>
-      </Defs>
-      <Rect y={8} width="100%" height={22} fill="url(#jaali)" />
-      <Rect width="100%" height={9} fill="#F7DDC0" />
-      <Rect y={9} width="100%" height={2} fill={ink.terracottaDeep} opacity={0.5} />
-    </Svg>
+/* -------------------------------------------------------------- backdrop ---- */
+
+/**
+ * Sky at the back, then whatever is in it, then the city. The paintings are
+ * 480 × 260, and the palm's crown hangs in the city's at (424, 116).
+ */
+const Backdrop = ({ ritu, width, height, children }: { ritu: Ritu; width: number; height: number; children: React.ReactNode }) => {
+  // Always at least as wide as the screen. A short scene lowers the roofs, to
+  // keep open sky behind the title; a tall one is topped up with sky colour.
+  const w = Math.max(width, 390);
+  const h = (w * 260) / 480;
+  const drop = Math.max(0, 200 - height) * 0.9;
+  const k = w / 480;
+  const place = { position: 'absolute', left: (width - w) / 2, bottom: LEDGE - 6 - drop } as const;
+  return (
+    <>
+      <Art source={SKY_ART[ritu]} width={w} height={h} style={place} />
+      {children}
+      <View style={place}>
+        <Art source={CITY_ART[ritu]} width={w} height={h} />
+        <Breeze
+          origin="50% 50%" degrees={2.4} duration={11000}
+          style={{ position: 'absolute', left: (424 - 64) * k, top: (116 - 54) * k }}
+        >
+          <Art source={ART.palm} width={128 * k} height={108 * k} />
+        </Breeze>
+      </View>
+    </>
+  );
+};
+
+/** The terrace wall repeats every 480, and never stretches. */
+const Wall = ({ width }: { width: number }) => (
+  <View style={s.wall}>
+    {Array.from({ length: Math.ceil(width / 480) }, (_, i) => (
+      <Art key={i} source={ART.wall} width={480} height={34} />
+    ))}
   </View>
 );
 
-/* ---------------------------------------------------------------- movers ---- */
+/* ------------------------------------------------------------------- sky ---- */
 
-const Sun = ({ colour, size, style }: { colour: string; size: number; style?: StyleProp<ViewStyle> }) => {
-  const turn = useLoop(60000);
+const Sun = ({ size }: { size: number }) => {
+  const turn = useLoop(90000);
+  const breath = useLoop(7000, { swing: true });
   const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const scale = breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] });
   return (
-    <View style={[{ width: size, height: size }, style]}>
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate }] }]}>
-        <Svg width="100%" height="100%" viewBox="-50 -50 100 100">
-          {Array.from({ length: 12 }, (_, i) => (
-            <Path
-              key={i}
-              d="M-3.5 -31L0 -46L3.5 -31Z"
-              transform={`rotate(${i * 30})`}
-              fill={colour}
-              opacity={i % 2 ? 0.55 : 0.9}
-            />
-          ))}
-        </Svg>
+    <View style={{ position: 'absolute', top: 2, right: 10, width: size, height: size }}>
+      <Animated.View style={{ transform: [{ rotate }, { scale }] }}>
+        <Art source={ART.halo} width={size} height={size} />
       </Animated.View>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="-50 -50 100 100">
-        <Circle r={26} fill={colour} opacity={0.35} />
-        <Circle r={21} fill={colour} />
-      </Svg>
+      <Art source={ART.sun} width={size * 0.36} height={size * 0.36} style={{ position: 'absolute', left: size * 0.32, top: size * 0.32 }} />
     </View>
   );
 };
 
+/** Crosses the whole sky and comes round again, never turning back. */
 const Cloud = ({
-  tone, width, top, left, duration, delay = 0,
+  source, width, top, sky, duration, phase, opacity,
 }: {
-  tone: SceneTone; width: number; top: number; left: `${number}%`; duration: number; delay?: number;
+  source: ImageSourcePropType; width: number; top: number; sky: number; duration: number; phase: number; opacity: number;
 }) => {
-  const drift = useLoop(duration, { swing: true, delay });
-  const translateX = drift.interpolate({ inputRange: [0, 1], outputRange: [0, 46] });
+  const drift = useLoop(duration);
+  const translateX = useMemo(() => along(drift, (t) => -width + t * (sky + width), phase), [drift, phase, sky, width]);
   return (
-    <Animated.View
-      style={{ position: 'absolute', top, left, opacity: tone.cloudOpacity, transform: [{ translateX }] }}
-    >
-      <Svg width={width} height={width * 0.42} viewBox="0 0 100 42">
-        <Path
-          d="M16 42Q2 42 2 31Q2 21 14 20Q17 8 31 9Q39 0 52 3Q63 5 66 15Q82 12 87 24Q99 25 98 34Q97 42 86 42Z"
-          fill={tone.cloud}
-        />
-      </Svg>
+    <Animated.View style={{ position: 'absolute', top, left: 0, opacity, transform: [{ translateX }] }}>
+      <Art source={source} width={width} height={width * 0.45} />
     </Animated.View>
   );
 };
 
-/** One thing drifting down across the scene, swinging as it goes. */
+const Monsoon = ({ width }: { width: number }) => {
+  const drift = useLoop(38000, { swing: true });
+  const w = Math.max(width, 390) + 130;
+  const translateX = drift.interpolate({ inputRange: [0, 1], outputRange: [-110, -20] });
+  return (
+    <Animated.View style={{ position: 'absolute', top: -52, left: 0, opacity: 0.62, transform: [{ translateX }] }}>
+      <Art source={ART.monsoon} width={w} height={110} />
+    </Animated.View>
+  );
+};
+
+/* ------------------------------------------------------------------- air ---- */
+
+/** One thing drifting down across the scene, sliding from side to side as it goes. */
 const Falling = ({
-  children, left, height, duration, delay, sway = 26, spin = 300,
+  source, left, height, duration, phase, size, turns,
 }: {
-  children: React.ReactNode;
-  left: `${number}%`;
-  height: number;
-  duration: number;
-  delay: number;
-  sway?: number;
-  spin?: number;
+  source: ImageSourcePropType; left: number; height: number; duration: number; phase: number; size: number; turns: number;
 }) => {
-  const fall = useLoop(duration, { delay });
+  const fall = useLoop(duration);
+  const pose = useMemo(() => {
+    const swing = (t: number) => Math.sin(TAU * (t * 2.5 + phase));
+    return {
+      opacity: along(fall, (t) => Math.min(1, t * 14, (1 - t) * 8), phase),
+      transform: [
+        // It hangs at the end of each slide, then slips down through the middle.
+        { translateY: along(fall, (t) => -20 + t * height + 5 * Math.abs(swing(t)), phase) },
+        { translateX: along(fall, (t) => 17 * swing(t) - 26 * t, phase) },
+        { rotate: along(fall, (t) => turns * 360 * t + 34 * swing(t), phase, 'deg') },
+        { scaleX: along(fall, (t) => 0.62 + 0.38 * Math.cos(TAU * t * 3), phase) },
+      ],
+    };
+  }, [fall, height, phase, turns]);
   return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        top: -14,
-        left,
-        // Hidden at 0, so one that has not started yet is not parked in the sky.
-        opacity: fall.interpolate({ inputRange: [0, 0.06, 0.86, 1], outputRange: [0, 1, 1, 0] }),
-        transform: [
-          { translateY: fall.interpolate({ inputRange: [0, 1], outputRange: [0, height] }) },
-          {
-            translateX: fall.interpolate({
-              inputRange: [0, 0.25, 0.5, 0.75, 1],
-              outputRange: [0, sway, 0, sway, 4],
-            }),
-          },
-          { rotate: fall.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${spin}deg`] }) },
-        ],
-      }}
-    >
-      {children}
+    <Animated.View style={[{ position: 'absolute', top: 0, left }, pose]}>
+      <Art source={source} width={size} height={size} />
     </Animated.View>
   );
 };
 
-/** Clear of the left third, where the title is. */
-const FALL_SPOTS: { left: `${number}%`; duration: number; delay: number }[] = [
-  { left: '38%', duration: 9000, delay: 0 },
-  { left: '50%', duration: 11000, delay: 3600 },
-  { left: '62%', duration: 9800, delay: 1500 },
-  { left: '74%', duration: 12000, delay: 5200 },
-  { left: '88%', duration: 10400, delay: 2600 },
+/** Clear of the left side, where the title is. */
+const FALL_SPOTS = [
+  { x: 0.52, duration: 12000, phase: 0.12, size: 15, turns: 0.6 },
+  { x: 0.58, duration: 14500, phase: 0.55, size: 19, turns: -0.4 },
+  { x: 0.65, duration: 11000, phase: 0.82, size: 13, turns: 0.9 },
+  { x: 0.72, duration: 13000, phase: 0.32, size: 18, turns: -0.7 },
+  { x: 0.8, duration: 15500, phase: 0.68, size: 16, turns: 0.5 },
+  { x: 0.88, duration: 12500, phase: 0.02, size: 20, turns: -0.5 },
+  { x: 0.96, duration: 14000, phase: 0.45, size: 14, turns: 0.8 },
 ];
 
-const FallingRun = ({ height, draw }: { height: number; draw: (i: number) => React.ReactNode }) => (
+const FallingRun = ({ width, height, art }: { width: number; height: number; art: ImageSourcePropType[] }) => (
   <>
-    {FALL_SPOTS.map((spot, i) => (
-      <Falling key={spot.left} {...spot} height={height}>
-        {draw(i)}
-      </Falling>
+    {FALL_SPOTS.map(({ x, ...spot }, i) => (
+      <Falling key={x} {...spot} left={width * x} height={height} source={art[i % art.length]} />
     ))}
   </>
 );
 
-/** Rain is one tall sheet sliding down by exactly its own repeat. */
-const RainSheet = ({ height, duration, opacity, offset }: { height: number; duration: number; opacity: number; offset: number }) => {
-  const TILE = 90;
-  const fall = useLoop(duration);
-  const translateY = fall.interpolate({ inputRange: [0, 1], outputRange: [0, TILE] });
-  const id = `rain-${offset}`;
-  return (
-    <Animated.View
-      style={{ position: 'absolute', left: 0, right: 0, top: -TILE, height: height + TILE, opacity, transform: [{ translateY }] }}
-    >
-      <Svg width="100%" height="100%">
-        <Defs>
-          <Pattern id={id} x={offset} width={64} height={TILE} patternUnits="userSpaceOnUse">
-            <Path
-              d="M10 8l-3 12M40 26l-3 12M24 52l-3 12M56 68l-3 12"
-              stroke={ink.water}
-              strokeWidth={1.8}
-              strokeLinecap="round"
-            />
-          </Pattern>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
-    </Animated.View>
-  );
-};
-
-/** Birds crossing the whole sky, then a long gap before the next flight. */
-const Birds = ({ width, top }: { width: number; top: number }) => {
-  const fly = useLoop(24000, { delay: 600 });
-  const translateX = fly.interpolate({ inputRange: [0, 0.75, 1], outputRange: [-60, width + 20, width + 20] });
-  const translateY = fly.interpolate({ inputRange: [0, 0.4, 0.75, 1], outputRange: [10, -6, 4, 4] });
-  return (
-    <Animated.View style={{ position: 'absolute', top, left: 0, transform: [{ translateX }, { translateY }] }}>
-      <Svg width={52} height={26} viewBox="0 0 52 26">
-        <Path
-          d="M4 14q4 -5 7 0q3 -5 7 0M22 7q4 -5 7 0q3 -5 7 0M32 19q4 -5 7 0q3 -5 7 0"
-          stroke={ink.forest}
-          strokeWidth={1.7}
-          strokeLinecap="round"
-          fill="none"
-          opacity={0.65}
-        />
-      </Svg>
-    </Animated.View>
-  );
-};
-
-const Butterfly = ({ top, left, colour, delay }: { top: number; left: `${number}%`; colour: string; delay: number }) => {
-  const flap = useLoop(420, { swing: true, delay });
-  const wander = useLoop(9000, { swing: true, delay });
-  const scaleX = flap.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] });
-  return (
-    <Animated.View
-      style={{
-        position: 'absolute', top, left,
-        transform: [
-          { translateX: wander.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }) },
-          { translateY: wander.interpolate({ inputRange: [0, 0.3, 0.7, 1], outputRange: [0, -14, 8, -6] }) },
-          { rotate: '18deg' },
-          { scaleX },
-        ],
-      }}
-    >
-      <Svg width={18} height={15} viewBox="0 0 18 15">
-        <Path d="M9 7Q3 -2 1 3Q0 8 9 8Q1 9 3 13Q6 16 9 8Q12 16 15 13Q17 9 9 8Q18 8 17 3Q15 -2 9 7Z" fill={colour} />
-        <Path d="M9 4V12" stroke={ink.forest} strokeWidth={1.4} strokeLinecap="round" />
-      </Svg>
-    </Animated.View>
-  );
-};
-
-/** A patang with its tail and string, tugging in the winter wind. */
-const Kite = ({
-  top, left, size, colours, delay,
-}: {
-  top: number; left: `${number}%`; size: number; colours: [string, string]; delay: number;
+/** Slanting sheets of rain. The painting repeats every 240, and so does its fall. */
+const Rain = ({ source, width, height, duration, opacity }: {
+  source: ImageSourcePropType; width: number; height: number; duration: number; opacity: number;
 }) => {
-  const tug = useLoop(5200, { swing: true, delay });
+  const fall = useLoop(duration);
+  const translateY = fall.interpolate({ inputRange: [0, 1], outputRange: [-240, 0] });
+  const columns = Math.ceil((width + 120) / 480);
+  const rows = Math.ceil((height + 80) / 240) + 1;
   return (
-    <Animated.View
-      style={{
-        position: 'absolute', top, left,
-        transform: [
-          { translateX: tug.interpolate({ inputRange: [0, 1], outputRange: [-8, 12] }) },
-          { translateY: tug.interpolate({ inputRange: [0, 0.5, 1], outputRange: [4, -7, 2] }) },
-          { rotate: tug.interpolate({ inputRange: [0, 1], outputRange: ['8deg', '22deg'] }) },
-        ],
-      }}
-    >
-      <Svg width={size} height={size * 2} viewBox="0 0 40 80">
-        <Path d="M20 38Q10 58 2 80" stroke={ink.forest} strokeWidth={0.7} opacity={0.45} fill="none" />
-        <Path d="M20 2L38 21L20 40L2 21Z" fill={colours[0]} />
-        <Path d="M20 2L38 21L20 40Z" fill={colours[1]} />
-        <Path d="M20 2V40M2 21Q20 8 38 21" stroke={ink.chalk} strokeWidth={1.1} fill="none" />
-        <Path d="M20 38L13 50L20 47L27 50Z" fill={colours[0]} />
-      </Svg>
+    <View style={{ position: 'absolute', top: -40, left: -60, width: columns * 480, opacity, transform: [{ rotate: '9deg' }] }}>
+      <Animated.View style={{ flexDirection: 'row', flexWrap: 'wrap', transform: [{ translateY }] }}>
+        {Array.from({ length: rows * columns }, (_, i) => <Art key={i} source={source} width={480} height={240} />)}
+      </Animated.View>
+    </View>
+  );
+};
+
+/** Where a drop breaks on top of the wall. */
+const Splash = ({ left, phase, bottom }: { left: number; phase: number; bottom: number }) => {
+  const beat = useLoop(1300);
+  const pose = useMemo(() => ({
+    opacity: along(beat, (t) => (t < 0.45 ? Math.sin((Math.PI * t) / 0.45) : 0), phase),
+    transform: [{ scale: along(beat, (t) => 0.35 + Math.min(t / 0.45, 1) * 0.75, phase) }],
+  }), [beat, phase]);
+  return (
+    <Animated.View style={[{ position: 'absolute', left, bottom }, pose]}>
+      <Art source={ART.splash} width={18} height={10.5} />
     </Animated.View>
   );
 };
 
-/** Kash grass, the white plumes that mean Sharad in Bengal. */
-const KashGrass = ({ style, delay, flip }: { style: StyleProp<ViewStyle>; delay: number; flip?: boolean }) => (
-  <Sway style={style} degrees={5} duration={3600} delay={delay}>
-    <Svg width={66} height={104} viewBox="0 0 66 104">
-      <G transform={flip ? 'translate(66 0) scale(-1 1)' : undefined}>
-        <Path
-          d="M28 104Q24 60 12 34M33 104Q34 52 34 20M38 104Q44 64 54 42M30 104Q14 80 4 76M37 104Q52 84 62 82"
-          stroke={ink.leaf} strokeWidth={1.8} fill="none" strokeLinecap="round"
-        />
-        <Path
-          d="M13 38Q2 22 4 6Q16 16 16 36ZM34 26Q26 10 34 0Q42 12 36 26ZM52 46Q52 28 63 16Q66 34 56 47Z"
-          fill={ink.white}
-        />
-        <Path d="M13 35Q9 22 6 12M34 24V6M54 44Q56 32 62 22" stroke="#E4DCCB" strokeWidth={1} fill="none" />
-      </G>
-    </Svg>
-  </Sway>
-);
+/** A loose flock crossing the sky, each bird beating at its own rate, then a gap. */
+const FLOCK = [
+  { x: 0, y: 6, size: 18, beat: 620 },
+  { x: 24, y: -4, size: 15, beat: 560 },
+  { x: 40, y: 13, size: 16, beat: 680 },
+  { x: 62, y: 2, size: 12, beat: 520 },
+  { x: 74, y: 20, size: 12, beat: 600 },
+];
 
-/** A branch reaching in from the top right. Palash in Vasanta, mango in Grishma. */
-const Branch = ({ kind }: { kind: 'palash' | 'mango' }) => (
-  <Sway style={s.branch} degrees={1.8} duration={5200} origin="100% 0%">
-    <Svg width={150} height={92} viewBox="0 0 150 92">
-      <Path d="M150 6Q104 8 66 26Q40 36 18 34M96 14Q88 34 68 52M122 9Q120 30 112 44" stroke={ink.caudexShade} strokeWidth={4} strokeLinecap="round" fill="none" />
-      {kind === 'palash'
-        ? [[18, 32], [38, 32], [58, 27], [66, 52], [80, 38], [92, 16], [112, 44], [120, 22], [138, 10]].map(([x, y], i) => (
-            <G key={i} transform={`translate(${x} ${y}) rotate(${i * 47})`}>
-              <Path d="M0 2Q-9 -1 -9 -10Q-2 -9 0 0Q2 -12 10 -11Q9 -1 0 2Z" fill={i % 2 ? '#F2682C' : '#FF8A3D'} />
-              <Path d="M0 2Q-4 7 -1 11Q4 8 0 2Z" fill="#D9481C" />
-            </G>
-          ))
-        : (
-          <>
-            {[[20, 34, -120], [38, 34, -165], [50, 31, -30], [66, 50, -140], [74, 44, 160], [88, 28, -60], [110, 42, 170], [118, 30, 120], [136, 8, 150], [104, 12, -160]].map(([x, y, a], i) => (
-              <G key={i} transform={`translate(${x} ${y}) rotate(${a})`}>
-                <Path d="M0 0Q7 -12 0 -30Q-7 -12 0 0Z" fill={i % 2 ? ink.leaf : ink.leafDeep} />
-              </G>
-            ))}
-            {[[46, 48], [84, 66], [114, 62]].map(([x, y], i) => (
-              <G key={i} transform={`translate(${x} ${y})`}>
-                <Path d="M0 -8V-20" stroke={ink.leafDeep} strokeWidth={1.6} />
-                <Path d="M-1 -9Q10 -10 10 2Q9 13 0 13Q-10 11 -8 0Q-7 -8 -1 -9Z" fill={ink.marigold} />
-                <Path d="M4 -8Q10 -5 10 2Q9 13 0 13Q8 4 4 -8Z" fill={ink.coral} opacity={0.6} />
-              </G>
-            ))}
-          </>
-        )}
-    </Svg>
-  </Sway>
-);
-
-const Petal = ({ colour, size = 12 }: { colour: string; size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 12 12">
-    <Path d="M1 11Q0 2 11 1Q11 11 1 11Z" fill={colour} />
-  </Svg>
-);
-
-/** Shiuli: white petals on an orange stalk, dropped before dawn. */
-const Shiuli = () => (
-  <Svg width={15} height={15} viewBox="-8 -8 16 16">
-    {[0, 72, 144, 216, 288].map((a) => (
-      <Ellipse key={a} cx={0} cy={-4.4} rx={2.3} ry={3.4} fill={ink.white} transform={`rotate(${a})`} />
-    ))}
-    <Circle r={2.1} fill="#F47B20" />
-  </Svg>
-);
-
-const Mist = ({ bottom, delay }: { bottom: number; delay: number }) => {
-  const drift = useLoop(16000, { swing: true, delay });
+const Bird = ({ x, y, size, beat }: (typeof FLOCK)[number]) => {
+  const flap = useLoop(beat, { swing: true });
+  const scaleY = flap.interpolate({ inputRange: [0, 1], outputRange: [1, -0.35] });
   return (
-    <Animated.View
-      style={{
-        position: 'absolute', bottom, left: -60, right: -60, height: 26,
-        transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-34, 34] }) }],
-      }}
-    >
-      <Svg width="100%" height="100%" viewBox="0 0 500 26" preserveAspectRatio="none">
-        <Path d="M0 16Q60 2 130 12Q210 24 280 10Q360 -2 430 12Q470 18 500 12V26H0Z" fill={ink.white} opacity={0.5} />
-      </Svg>
+    <Animated.View style={{ position: 'absolute', left: x, top: y, transform: [{ scaleY }] }}>
+      <Art source={ART.bird} width={size} height={(size * 14) / 30} />
     </Animated.View>
   );
 };
+
+const Birds = ({ width, top }: { width: number; top: number }) => {
+  const fly = useLoop(26000);
+  const transform = useMemo(() => [
+    { translateX: along(fly, (t) => -100 + Math.min(1, t / 0.8) * (width + 120), 0.42) },
+    { translateY: along(fly, (t) => 10 * Math.sin(TAU * t * 1.3) - 16 * t, 0.42) },
+  ], [fly, width]);
+  return (
+    <Animated.View style={{ position: 'absolute', top, left: 0, width: 90, height: 34, transform }}>
+      {FLOCK.map((bird) => <Bird key={bird.x} {...bird} />)}
+    </Animated.View>
+  );
+};
+
+/** A patang riding the winter wind in a slow figure of eight, its tail trailing. */
+const Kite = ({ source, top, left, size, phase }: {
+  source: ImageSourcePropType; top: number; left: number; size: number; phase: number;
+}) => {
+  const ride = useLoop(12000);
+  const transform = useMemo(() => [
+    { translateX: along(ride, (t) => 24 * Math.sin(TAU * t), phase) },
+    { translateY: along(ride, (t) => 11 * Math.sin(TAU * 2 * t + 0.6), phase) },
+    { rotate: along(ride, (t) => 14 + 13 * Math.sin(TAU * t + 1.2) + 3 * Math.sin(TAU * 6 * t), phase, 'deg') },
+  ], [phase, ride]);
+  return (
+    <Animated.View style={{ position: 'absolute', top, left, transform }}>
+      <Breeze origin="50% 0%" degrees={13} duration={3600} phase={phase} style={{ position: 'absolute', left: size * 0.3, top: size * 0.98 }}>
+        <Art source={ART.kiteTail} width={size * 0.4} height={size * 1.2} />
+      </Breeze>
+      <Art source={source} width={size} height={size * 1.1} />
+    </Animated.View>
+  );
+};
+
+const Kash = ({ source, side, height, phase }: {
+  source: ImageSourcePropType; side: 'left' | 'right'; height: number; phase: number;
+}) => (
+  <Breeze degrees={3.4} phase={phase} style={{ position: 'absolute', [side]: -height * 0.2, bottom: LEDGE - 3 }}>
+    <Art source={source} width={(height * 130) / 195} height={height} />
+  </Breeze>
+);
+
+const Branch = ({ source }: { source: ImageSourcePropType }) => (
+  <Breeze origin="100% 12%" degrees={1.7} duration={10000} style={s.branch}>
+    <Art source={source} width={188} height={121.5} />
+  </Breeze>
+);
+
+const Mist = ({ bottom, duration, opacity }: { bottom: number; duration: number; opacity: number }) => {
+  const drift = useLoop(duration, { swing: true });
+  const translateX = drift.interpolate({ inputRange: [0, 1], outputRange: [-50, 30] });
+  return (
+    <Animated.View style={{ position: 'absolute', bottom, left: -80, right: -80, height: 56, opacity, transform: [{ translateX }] }}>
+      <Image source={ART.mist} style={s.fill} resizeMode="stretch" fadeDuration={0} />
+    </Animated.View>
+  );
+};
+
+/* ---------------------------------------------------------------- ritus ---- */
 
 const Season = ({ ritu, width, height }: { ritu: Ritu; width: number; height: number }) => {
-  const bottom = LEDGE - 4;
   switch (ritu) {
     case 'vasant':
       return (
         <>
-          <Branch kind="palash" />
-          <FallingRun height={height} draw={(i) => <Petal colour={i % 2 ? '#F2682C' : '#FFB08A'} />} />
-          <Butterfly top={height * 0.42} left="24%" colour={ink.marigold} delay={0} />
-          <Butterfly top={height * 0.5} left="66%" colour={ink.magenta} delay={900} />
+          <Branch source={ART.palash} />
+          <FallingRun width={width} height={height} art={[FALL.palash, FALL.pink]} />
+          <Butterfly kind="amber" size={24} left={width * 0.3} top={height * 0.5} phase={0} />
+          <Butterfly kind="blue" size={19} left={width * 0.62} top={height * 0.56} phase={0.45} />
         </>
       );
     case 'grishma':
       return (
         <>
-          <Branch kind="mango" />
-          <Butterfly top={height * 0.48} left="30%" colour={ink.coral} delay={300} />
+          <Branch source={ART.mango} />
+          <Birds width={width} top={height * 0.34} />
+          <Butterfly kind="amber" size={22} left={width * 0.36} top={height * 0.52} phase={0.2} />
         </>
       );
     case 'varsha':
       return (
         <>
-          <RainSheet height={height} duration={900} opacity={0.35} offset={20} />
-          <RainSheet height={height} duration={640} opacity={0.7} offset={0} />
+          <Monsoon width={width} />
+          <Mist bottom={LEDGE} duration={21000} opacity={0.7} />
+          <Rain source={ART.rainFar} width={width} height={height} duration={900} opacity={0.6} />
+          <Rain source={ART.rainNear} width={width} height={height} duration={560} opacity={0.9} />
         </>
       );
     case 'sharad':
       return (
         <>
-          <KashGrass style={{ position: 'absolute', left: -8, bottom }} delay={0} />
-          <KashGrass style={{ position: 'absolute', right: -6, bottom }} delay={500} flip />
-          <FallingRun height={height} draw={() => <Shiuli />} />
+          <Kash source={ART.kashA} side="left" height={Math.min(138, height * 0.56)} phase={0} />
+          <Kash source={ART.kashB} side="right" height={Math.min(156, height * 0.64)} phase={0.7} />
+          <FallingRun width={width} height={height} art={[FALL.shiuli]} />
         </>
       );
     case 'hemant':
       return (
         <>
-          <Mist bottom={bottom + 14} delay={0} />
+          <Mist bottom={LEDGE + 26} duration={24000} opacity={0.75} />
           <Birds width={width} top={height * 0.36} />
-          <FallingRun
-            height={height}
-            draw={(i) => <Petal size={13} colour={[ink.marigold, ink.coral, '#B98A3E'][i % 3]} />}
-          />
+          <FallingRun width={width} height={height} art={[FALL.amber, FALL.rust, FALL.olive]} />
         </>
       );
     case 'shishir':
       return (
         <>
-          <Mist bottom={bottom + 12} delay={0} />
-          <Kite top={height * 0.16} left="54%" size={34} colours={[ink.magenta, ink.marigold]} delay={0} />
-          <Kite top={height * 0.34} left="38%" size={22} colours={[ink.water, ink.coral]} delay={900} />
-          <Birds width={width} top={height * 0.4} />
+          <Birds width={width} top={height * 0.42} />
+          <Kite source={ART.kiteB} top={height * 0.32} left={width * 0.42} size={25} phase={0.5} />
+          <Kite source={ART.kiteA} top={height * 0.12} left={width * 0.54} size={42} phase={0} />
+          <Mist bottom={LEDGE + 34} duration={20000} opacity={0.9} />
+          <Mist bottom={LEDGE + 4} duration={27000} opacity={0.8} />
         </>
       );
   }
 };
+
+/** Clouds in each sky: how many, how strong. A rain sky has its own bank. */
+const CLOUDS: Record<Ritu, number> = { vasant: 0.85, grishma: 0.55, varsha: 0, sharad: 1, hemant: 0.6, shishir: 0.75 };
 
 /* ----------------------------------------------------------------- scene ---- */
 
@@ -452,26 +401,38 @@ export const TerraceScene = ({
   children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }) => {
-  const [width, setWidth] = useState(390);
-  const tone = SCENE[ritu];
+  // Large text can make the scene taller than asked for.
+  const [size, setSize] = useState({ width: 390, height });
+  const { width } = size;
+  const sky = CLOUDS[ritu];
   return (
     <View
-      style={[{ minHeight: height, overflow: 'hidden', backgroundColor: tone.skyBottom }, style]}
-      onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
+      style={[{ minHeight: height, overflow: 'hidden', backgroundColor: SKY[ritu] }, style]}
+      onLayout={(e) => {
+        const next = { width: Math.round(e.nativeEvent.layout.width), height: Math.round(e.nativeEvent.layout.height) };
+        setSize((now) => (now.width === next.width && now.height === next.height ? now : next));
+      }}
     >
       <View
         style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        {/* A short scene lowers the skyline, to keep sky behind the title. */}
-        <Backdrop tone={tone} id={ritu} drop={Math.max(0, 200 - height) * 0.5} />
-        <Sun colour={tone.sun} size={ritu === 'grishma' ? 118 : 92} style={s.sun} />
-        <Cloud tone={tone} width={86} top={18} left="44%" duration={26000} />
-        <Cloud tone={tone} width={58} top={86} left="22%" duration={32000} delay={400} />
-        {ritu === 'varsha' && <Cloud tone={tone} width={120} top={-8} left="66%" duration={30000} />}
-        <Season key={ritu} ritu={ritu} width={width} height={height} />
-        <Parapet />
+        <Backdrop ritu={ritu} width={width} height={size.height}>
+          {ritu !== 'varsha' && <Sun size={ritu === 'grishma' ? 150 : 120} />}
+          {sky > 0 && (
+            <>
+              <Cloud source={ART.cloudB} width={92} top={size.height * 0.3} sky={width} duration={150000} phase={0.42} opacity={sky * 0.75} />
+              <Cloud source={ART.cloudA} width={132} top={6} sky={width} duration={96000} phase={0.55} opacity={sky} />
+            </>
+          )}
+        </Backdrop>
+        <Season key={ritu} ritu={ritu} width={width} height={size.height} />
+        <Wall width={width} />
+        {ritu === 'varsha' &&
+          [0.06, 0.19, 0.33, 0.46, 0.58, 0.71, 0.83, 0.94].map((x, i) => (
+            <Splash key={x} left={width * x} bottom={LEDGE - 9 + (i % 3) * 2} phase={(i * 0.37) % 1} />
+          ))}
       </View>
       {children}
     </View>
@@ -479,7 +440,7 @@ export const TerraceScene = ({
 };
 
 const s = StyleSheet.create({
-  parapet: { position: 'absolute', left: 0, right: 0, bottom: 0, height: LEDGE },
-  sun: { position: 'absolute', top: 6, right: 14 },
-  branch: { position: 'absolute', top: 0, right: 0 },
+  fill: { width: '100%', height: '100%' },
+  wall: { position: 'absolute', left: 0, bottom: LEDGE - 34, flexDirection: 'row', height: 34 },
+  branch: { position: 'absolute', top: -8, right: -8 },
 });
