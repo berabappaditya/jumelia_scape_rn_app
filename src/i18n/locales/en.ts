@@ -131,6 +131,8 @@ export const en = {
   picDone: 'Done',
   picClose: 'Close',
   picAvoid: 'Watch out',
+  // Units on the drawings, keyed by the shorthand the scenes use.
+  picUnit: { cm: 'cm', mm: 'mm', g: 'g', kg: 'kg', L: 'L', s: 's', tsp: 'tsp', tbsp: 'tbsp' },
   picProblemTitle: 'What do you see?',
   picProblemIntro: 'Tap the picture that looks like your plant.',
   picMeans: 'What it means',

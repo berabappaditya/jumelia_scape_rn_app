@@ -49,7 +49,14 @@ export type VisualGuide = {
   symptoms: Symptom[];
 };
 
-/* ---- Authoring shorthand. Add `hi` and `bn` by passing an object instead. ---- */
+/*
+ * ---- Authoring shorthand ----
+ *
+ * English and Bengali sit side by side so that a changed dose is changed in
+ * both; `check-visual.mjs` fails if either is missing or their numbers differ.
+ * Bengali uses Bengali digits, except fertiliser grades such as 19:19:19, which
+ * stay as printed on the packet. Add `hi` to the same object.
+ */
 
 const text = (v: string | { en: string; hi?: string; bn?: string }): LocalizedText => (typeof v === 'string' ? { en: v } : v);
 type T = Parameters<typeof text>[0];
