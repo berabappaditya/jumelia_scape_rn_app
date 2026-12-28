@@ -25,6 +25,8 @@ import {
 import { Icon, IconTile, DIMENSION_ICON } from '../components/icon';
 import { PlantImage } from '../components/garden';
 import { ConfidenceMeter, WhyCard, type ConfidenceLevel } from '../components/guidance';
+import { PictureGuide } from '../components/PictureGuide';
+import { visualGuideFor } from '../content/visual';
 import type { IconName } from '../icons';
 
 /**
@@ -539,6 +541,10 @@ function GuideTab({ plant }: { plant: Plant }) {
   // One section open at a time. A guide with everything expanded is the scroll
   // this redesign exists to kill; an accordion turns it into a contents page.
   const [open, setOpen] = useState<SectionKey | null>(null);
+  // The picture guide leads. The written one stays complete and one tap away,
+  // and is open from the start only for a plant that has no pictures yet.
+  const pictures = visualGuideFor(plant.id);
+  const [showWritten, setShowWritten] = useState(!pictures);
   const toggle = (k: SectionKey) => {
     ease();
     setOpen((cur) => (cur === k ? null : k));
@@ -1305,6 +1311,8 @@ function GuideTab({ plant }: { plant: Plant }) {
 
   return (
     <View style={{ gap: space.xl }}>
+      {!!pictures && <PictureGuide guide={pictures} plant={plant} />}
+
       {/* At a glance — the five things someone checks before reading anything.
           A grouped list, so it is five rows rather than five cards. */}
       <Group header={t.atAGlance}>
@@ -1341,6 +1349,23 @@ function GuideTab({ plant }: { plant: Plant }) {
         />
       </Group>
 
+      {!!pictures && (
+        <Group>
+          <Row
+            leading={<IconTile name="about" tone="primary" size={26} />}
+            title={showWritten ? t.picFullGuideHide : t.picFullGuide}
+            subtitle={t.stageSections(total)}
+            strong
+            onPress={() => {
+              ease();
+              setShowWritten((v) => !v);
+            }}
+          />
+        </Group>
+      )}
+
+      {showWritten && (
+      <>
       <View style={s.contentsHead}>
         <Text style={s.contentsLabel}>{t.guideContents}</Text>
         <Text style={s.contentsCount}>{t.stageSections(total)}</Text>
@@ -1362,6 +1387,8 @@ function GuideTab({ plant }: { plant: Plant }) {
             {stages[key]}
           </View>
         ) : null
+      )}
+      </>
       )}
     </View>
   );
