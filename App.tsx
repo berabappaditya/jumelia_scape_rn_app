@@ -14,6 +14,7 @@ import Shop from './src/screens/Shop';
 import type { Product } from './src/shop/catalogue';
 import Settings from './src/screens/Settings';
 import PlantDetail from './src/screens/PlantDetail';
+import Compost from './src/screens/Compost';
 
 /**
  * Five bottom-nav destinations — My Garden, Season, Discover, Shop, Settings.
@@ -42,6 +43,7 @@ function Shell() {
   const scale = typeFor(lang);
   const [tab, setTab] = useState<Tab>('garden');
   const [detail, setDetail] = useState<Plant | null>(null);
+  const [compost, setCompost] = useState(false);
   // Held here so that going back from a care guide opened in the shop returns to
   // the product it was opened from.
   const [product, setProduct] = useState<Product | null>(null);
@@ -75,6 +77,8 @@ function Shell() {
       <View style={s.body}>
         {detail ? (
           <PlantDetail plant={detail} onBack={() => setDetail(null)} />
+        ) : compost ? (
+          <Compost onBack={() => setCompost(false)} />
         ) : tab === 'garden' ? (
           <Garden garden={garden} onOpen={openDetail} onDiscover={() => setTab('discover')} />
         ) : tab === 'season' ? (
@@ -86,7 +90,7 @@ function Shell() {
             onRequestLocation={requestLocation}
           />
         ) : tab === 'discover' ? (
-          <Discover garden={garden} onAdd={addToGarden} onOpen={openDetail} />
+          <Discover garden={garden} onAdd={addToGarden} onOpen={openDetail} onOpenCompost={() => setCompost(true)} />
         ) : tab === 'shop' ? (
           <Shop product={product} onProduct={setProduct} onOpenPlant={openDetail} />
         ) : (
@@ -100,12 +104,13 @@ function Shell() {
 
       <View style={s.tabBar}>
         {tabs.map((item) => {
-          const active = tab === item.key && !detail;
+          const active = tab === item.key && !detail && !compost;
           return (
             <Pressable
               key={item.key}
               onPress={() => {
                 setDetail(null);
+                setCompost(false);
                 setProduct(null);
                 setTab(item.key);
               }}
