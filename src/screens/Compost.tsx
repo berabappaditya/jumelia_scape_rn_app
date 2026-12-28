@@ -97,7 +97,7 @@ function GuideCard({ guide, onPress }: { guide: Guide; onPress: () => void }) {
       style={({ pressed }) => [s.card, pressed && { opacity: motion.pressOpacity }]}
     >
       <View style={[s.cardArt, { backgroundColor: guide.tint }]}>
-        <Scene spec={guide.cover} accent={guide.accent} tint={guide.tint} still />
+        <Scene spec={guide.cover} tint={guide.tint} still />
       </View>
       <View style={s.cardText}>
         <Text style={{ ...type.heading, color: colour.text }}>{name}</Text>
