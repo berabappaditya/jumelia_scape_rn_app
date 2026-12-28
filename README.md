@@ -54,6 +54,7 @@ this folder, and share a URL.
 | `npm run content` | Compiles `data/seed/plants/*.yaml` → `src/content/plants.json` |
 | `npm run check` | Rebuilds content, then asserts the safety invariants below |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run art:lessons` | Repaints the lesson pictures (`tools/art/lessons/`) → `assets/lessons/*.webp` and `src/illustrations/sprites.ts` |
 | `npm run build:web` | Static web build into `dist/` — deployable to Vercel or Netlify |
 
 ## How it is put together

@@ -18,13 +18,16 @@
     "react-native-web": "^0.21.2"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/js-yaml": "^4.0.9",
     "@types/react": "~19.2.4",
     "js-yaml": "^5.3.0",
+    "sharp": "^0.35.6",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "art": "python3 tools/gen-brand.py && python3 tools/gen-plants.py && python3 tools/gen-shop.py",
+    "art:lessons": "node tools/art/lessons/build.mjs",
     "content": "node tools/build-content.mjs",
     "check": "node tools/build-content.mjs && node tools/check-content.mjs && node tools/check-compost.mjs && node tools/check-visual.mjs && node tools/check-i18n.mjs --strict",
     "typecheck": "tsc --noEmit",
