@@ -1,11 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Modal, PanResponder, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, PanResponder, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { colour, hairline, radius, space, typeFor } from '../theme';
 import { useLang } from '../i18n';
 import { num } from '../i18n/num';
 import type { Lesson } from '../content/visual';
 import { Scene, type PlantKind } from '../illustrations/Scene';
-import { MATERIAL } from '../illustrations/palette';
+import { SPRITES, type SpriteName } from '../illustrations/sprites';
 import { Button } from './ui';
 import { Icon } from './icon';
 
@@ -70,7 +70,7 @@ export function StepPlayer({ lesson, plant, onClose }: { lesson: Lesson; plant: 
                 <View style={s.recipe}>
                   {[...step.scene.parts].reverse().map((p) => (
                     <View key={p.material} style={s.recipeRow}>
-                      <View style={[s.swatch, { backgroundColor: MATERIAL[p.material]?.fill ?? colour.soil }]} />
+                      <Image source={SPRITES[`mix-${p.material}` as SpriteName]?.src} resizeMode="cover" accessible={false} style={s.swatch} />
                       <Text style={s.recipeName}>{term(p.material)}</Text>
                       <Text style={s.recipeParts}>{num(p.parts, lang)}</Text>
                     </View>
@@ -124,7 +124,7 @@ const makeStyles = (scale: ReturnType<typeof typeFor>) =>
     text: { ...scale.read, fontSize: 17, lineHeight: scale.read.lineHeight + 3, color: colour.text2 },
     recipe: { backgroundColor: colour.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md },
     recipeRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-    swatch: { width: 22, height: 22, borderRadius: radius.sm, borderWidth: hairline, borderColor: colour.border },
+    swatch: { width: 40, height: 28, borderRadius: radius.sm, backgroundColor: colour.soil },
     recipeName: { ...scale.body, color: colour.text, flex: 1 },
     recipeParts: { ...scale.heading, color: colour.text },
     avoid: { flexDirection: 'row', gap: space.md, backgroundColor: colour.accentSoft, borderRadius: radius.lg, padding: space.lg },

@@ -33,14 +33,14 @@ for (const [kind, draw] of Object.entries(BUD)) sprite(`bud-${kind}`, [-30, -46,
 
 /** A living shoot, 200 tall. The origin is a node with a bud, at the reader's cutting height; the tip is at -76. */
 const WOOD = { rose: '#5f8f45', bougainvillea: '#8f7048', adenium: '#b59a78', gerbera: '#7fa650', jasmine: '#6d9444' };
-const LEAF = {
+export const LEAF = {
   rose: (l, a, c, q) => at(0, 0, [[-7, -58, 0.62], [-7, 58, 0.62], [-22, -46, 0.76], [-22, 46, 0.76]].map(([y, b, s]) => at(0, (y * l) / 44, leaf({ l: l * s, w: l * s * 0.62, c, teeth: 11, veins: 6 }), { a: b })).join('') + stem([0, 0], [0, -l * 0.3], [0, -l * 0.62], 2.4, 1.8, c) + at(0, -l * 0.6, leaf({ l: l * 0.92, w: l * 0.58, c, teeth: 12, veins: 6 })), { a, s: 0.82 }),
   bougainvillea: (l, a, c, q) => at(0, 0, leaf({ l, w: l * 0.7, c, shape: 'heart', veins: 6, curl: q(-0.12, 0.12) }), { a }),
   jasmine: (l, a, c, q) => at(0, 0, leaf({ l, w: l * 0.72, c, veins: 7, gloss: 0.5, curl: q(-0.12, 0.12) }), { a }),
   adenium: (l, a, c, q) => at(0, 0, leaf({ l: l * 1.1, w: l * 0.5, c, shape: 'spoon', veins: 6, gloss: 0.5, curl: q(-0.1, 0.1) }), { a }),
   gerbera: (l, a, c, q) => at(0, 0, leaf({ l: l * 0.6, w: l * 0.3, c, veins: 4 }), { a }),
 };
-const TONE = { rose: '#2f8a48', bougainvillea: '#46944a', jasmine: '#2a934e', adenium: '#33894b', gerbera: '#5f9a48' };
+export const TONE = { rose: '#2f8a48', bougainvillea: '#46944a', jasmine: '#2a934e', adenium: '#33894b', gerbera: '#5f9a48' };
 const thick = { adenium: [22, 15], gerbera: [11, 9], rose: [9, 6.4], bougainvillea: [9.5, 6], jasmine: [8, 5.4] };
 
 const shoot = (kind, { from = 124, to = -76, leaves = [[92, -66], [74, 62], [44, -58], [6, -60], [-22, 56], [-44, -52]], node = true } = {}) => {

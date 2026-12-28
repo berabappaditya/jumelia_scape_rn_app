@@ -8,6 +8,7 @@ import './weather.mjs';
 import './hands.mjs';
 import './leaves.mjs';
 import './closeups.mjs';
+import './extras.mjs';
 import './tools.mjs';
 import { paint } from './sprite.mjs';
 

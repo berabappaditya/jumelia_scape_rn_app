@@ -17,7 +17,7 @@ const WIDTH = {
   jasmine: (t) => 62 * hump(t, 0.9, 0.62) * (1 + 0.02 * Math.sin(t * 20)),
   bougainvillea: (t) => 66 * hump(t, 0.62, 0.8) * (1 - 0.12 * t),
   adenium: (t) => 46 * hump(t, 1.55, 0.7) + 5 * (1 - t),
-  gerbera: (t) => (13 + 40 * hump(t, 1.25, 0.6)) * (0.88 + 0.15 * Math.sin(t * Math.PI * 9 - 0.9)) * Math.min(1, (1 - t) * 7, 0.35 + t * 3),
+  gerbera: (t) => (13 + 40 * hump(t, 1.25, 0.6)) * (0.88 + 0.15 * Math.sin(t * Math.PI * 9 - 0.9)) * Math.min(1, Math.sqrt((1 - t) * 2.6), 0.35 + t * 3),
 };
 const GREEN = { rose: '#2f8a48', jasmine: '#2a934e', bougainvillea: '#46944a', adenium: '#33894b', gerbera: '#43904a' };
 
@@ -94,7 +94,7 @@ export const bigLeaf = (kind, state = 'healthy', seed = 3) => {
 
 const want = {
   rose: ['new', 'edge', 'stipple'],
-  gerbera: ['new', 'mildew', 'stipple', 'under'],
+  gerbera: ['healthy', 'new', 'mildew', 'stipple', 'under'],
   jasmine: ['new', 'spots', 'stipple'],
   adenium: ['spots', 'stipple', 'chewed'],
   bougainvillea: ['healthy', 'new', 'old', 'edge', 'spots', 'stipple', 'chewed'],

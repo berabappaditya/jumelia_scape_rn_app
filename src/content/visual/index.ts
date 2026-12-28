@@ -5,7 +5,7 @@ import gerbera from './gerbera';
 import jasmine from './jasmine';
 import adenium from './adenium';
 
-export type { Lesson, LessonKey, Step, Symptom, VisualGuide } from './types';
+export type { BloomCheck, Lesson, LessonKey, Month, Step, Symptom, Variety, VisualGuide } from './types';
 
 const GUIDES: VisualGuide[] = [rosa, bougainvillea, gerbera, jasmine, adenium];
 

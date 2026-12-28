@@ -9,11 +9,13 @@
  *     read. Text creeps back one reasonable clause at a time, so there is a limit.
  *  3. AGREEMENT: the potting recipe and the hours of sun a picture draws must
  *     match the plant's own record.
- *  4. TRANSLATION: every line has Bengali, and carries the same numbers as the
+ *  4. LINKS: a question in the bloom check opens a lesson that exists, a plan has
+ *     all twelve months, and a variety has its picture.
+ *  5. TRANSLATION: every line has Bengali, and carries the same numbers as the
  *     English. A dose that differs between languages is worse than a missing one.
  */
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -22,7 +24,7 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content'
 const DIR = join(SRC, 'visual');
 const bundle = JSON.parse(readFileSync(join(SRC, 'plants.json'), 'utf8'));
 
-const MAX_WORDS = { title: 9, text: 34, avoid: 28, see: 9, means: 18, now: 20 };
+const MAX_WORDS = { title: 9, text: 34, avoid: 28, see: 9, means: 18, now: 20, ask: 12, fix: 22, phase: 7, job: 28, watch: 16, note: 20 };
 const BLOCKED =
   /\b(monocrotophos|monocil|nuvacron|endosulfan|aldrin|phorate|aldicarb|benomyl|dicofol|methomyl|carbofuran|phosphamidon|heptachlor|lindane|paraquat)\b/i;
 
@@ -92,6 +94,22 @@ for (const g of guides) {
     checkText(where, 'see', y.see);
     checkText(where, 'means', y.means);
     y.now.forEach((n) => checkText(where, 'now', n));
+  }
+
+  (g.check ?? []).forEach((q, i) => {
+    const where = `${g.plant} › bloom check ${i + 1}`;
+    checkText(where, 'ask', q.ask);
+    checkText(where, 'fix', q.fix);
+    check(g.lessons.some((l) => l.key === q.lesson), `${where}: no "${q.lesson}" lesson to open`);
+  });
+  if (g.months) check(g.months.length === 12, `${g.plant}: the plan has ${g.months.length} months`);
+  (g.months ?? []).forEach((m, i) => {
+    const where = `${g.plant} › month ${i + 1}`;
+    for (const kind of ['phase', 'job', 'watch']) checkText(where, kind, m[kind]);
+  });
+  for (const v of g.varieties ?? []) {
+    checkText(`${g.plant} › ${v.name}`, 'note', v.note);
+    check(existsSync(join(SRC, '..', '..', 'assets', 'lessons', `${v.art}.webp`)), `${g.plant} › ${v.name}: no picture "${v.art}"`);
   }
 }
 for (const p of bundle.plants) if (!guides.some((g) => g.plant === p.id)) console.log(`  ⚠ ${p.id}: no picture guide yet`);

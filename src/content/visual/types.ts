@@ -2,6 +2,7 @@ import type { LocalizedText } from '../../i18n';
 import type { SceneSpec } from '../../illustrations/scenes';
 import type { SymptomPic } from '../../illustrations/symptoms';
 import type { PlantKind } from '../../illustrations/plants';
+import type { SpriteName } from '../../illustrations/sprites';
 import type { IconName } from '../../icons';
 
 /**
@@ -23,7 +24,7 @@ export type Step = {
   avoid?: LocalizedText;
 };
 
-export type LessonKey = 'best' | 'pot' | 'place' | 'water' | 'feed' | 'cut' | 'season' | 'shape';
+export type LessonKey = 'best' | 'pot' | 'place' | 'water' | 'feed' | 'cut' | 'season' | 'shape' | 'leaves' | 'new';
 
 export type Lesson = {
   key: LessonKey;
@@ -42,11 +43,43 @@ export type Symptom = {
   now: LocalizedText[];
 };
 
+/** One yes-or-not-yet question about the reader's own plant. */
+export type BloomCheck = {
+  scene: SceneSpec;
+  /** The lesson that shows how to put it right. */
+  lesson: LessonKey;
+  /** Worded so that "yes" is the good answer. */
+  ask: LocalizedText;
+  fix: LocalizedText;
+};
+
+export type Month = {
+  scene: SceneSpec;
+  /** What the plant is doing. */
+  phase: LocalizedText;
+  job: LocalizedText;
+  watch: LocalizedText;
+};
+
+export type Variety = {
+  /** The name on the nursery label, so it is not translated. */
+  name: string;
+  art: SpriteName;
+  /** Good in a small pot, two colours, patterned leaves. */
+  tags: ('pot' | 'two' | 'leaf')[];
+  note: LocalizedText;
+};
+
 export type VisualGuide = {
   plant: PlantKind;
   /** `best` always comes first: it is the plan the other lessons serve. */
   lessons: Lesson[];
   symptoms: Symptom[];
+  /** Why it may not be flowering, most likely cause first. */
+  check?: BloomCheck[];
+  /** January to December, all twelve. */
+  months?: Month[];
+  varieties?: Variety[];
 };
 
 /*
