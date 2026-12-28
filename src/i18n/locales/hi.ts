@@ -114,6 +114,30 @@ export const hi: Translation = {
   locationDenied: 'स्थान बंद है',
   locationFinding: 'आपका स्थान खोजा जा रहा है…',
 
+  // ---- Picture guide ----------------------------------------------------
+  picTitle: 'चित्रों में मार्गदर्शिका',
+  picIntro: 'एक चित्र, एक बार में एक काम। पहले कार्ड से शुरू करें।',
+  picStartHere: 'यहाँ से शुरू करें',
+  picSteps: (n: number) => `${num(n, 'hi')} चरण`,
+  picStepOf: (n: number, total: number) => `${num(total, 'hi')} में से चरण ${num(n, 'hi')}`,
+  picBack: 'पीछे',
+  picNext: 'आगे',
+  picDone: 'हो गया',
+  picClose: 'बंद करें',
+  picAvoid: 'सावधान',
+  picProblemTitle: 'आपको क्या दिख रहा है?',
+  picProblemIntro: 'जो चित्र आपके पौधे जैसा लगे, उस पर टैप करें।',
+  picMeans: 'इसका मतलब',
+  picDoNow: 'अभी यह करें',
+  picYearTitle: 'एक कार्ड में पूरा साल',
+  picYearFlowers: 'फूल',
+  picYearFeed: 'खाद',
+  picYearCut: 'मुख्य छँटाई',
+  picYearRepot: 'गमला बदलें',
+  picYearNow: (month: string) => `अभी ${month} है`,
+  picFullGuide: 'पूरी लिखित मार्गदर्शिका पढ़ें',
+  picFullGuideHide: 'लिखित मार्गदर्शिका छिपाएँ',
+
   // ---- Guide: stages ----------------------------------------------------
   // The stage titles are translated because they are the guide's navigation —
   // a contents page half in Hindi and half in English is harder to use than one
@@ -169,6 +193,20 @@ export const hi: Translation = {
   duePruning: 'छँटाई का समय',
   duePruningHold: 'अभी छँटाई न करें',
   dueStopFeeding: 'खाद देना बंद करें',
+
+  // ---- Shop -------------------------------------------------------------
+  shop: 'दुकान',
+  shopBody: 'गमलों और छत के बगीचे के लिए ख़ास पौधे और औज़ार।',
+  shopPlants: 'ख़ास पौधे',
+  shopTools: 'बागवानी के औज़ार',
+  shopSample: 'नमूना',
+  shopSampleTitle: 'नमूना उत्पाद',
+  shopSampleBody: 'यह दिखाने के लिए कि दुकान कैसी होगी। ये अभी बिक्री के लिए नहीं हैं।',
+  shopPriceUnset: 'कीमत तय नहीं',
+  shopCareGuide: 'देखभाल मार्गदर्शिका',
+  beCareful: 'सावधान',
+  illustration: 'चित्र',
+  shopNotOpen: 'ऑर्डर अभी शुरू नहीं हुए हैं',
 
   // ---- Settings ---------------------------------------------------------
   language: 'भाषा',

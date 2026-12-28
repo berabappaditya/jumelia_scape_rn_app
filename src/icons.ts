@@ -37,6 +37,7 @@ export const GLYPH = {
   // component rather than two different ideas.
   season: 'sun-snowflake-variant',
   discover: 'magnify',
+  shop: 'storefront-outline',
   settings: 'tune-variant',
   back: 'chevron-left',
   chevron: 'chevron-right',

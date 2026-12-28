@@ -24,9 +24,9 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "art": "python3 tools/gen-brand.py && python3 tools/gen-plants.py",
+    "art": "python3 tools/gen-brand.py && python3 tools/gen-plants.py && python3 tools/gen-shop.py",
     "content": "node tools/build-content.mjs",
-    "check": "node tools/build-content.mjs && node tools/check-content.mjs && node tools/check-i18n.mjs --strict",
+    "check": "node tools/build-content.mjs && node tools/check-content.mjs && node tools/check-visual.mjs && node tools/check-i18n.mjs --strict",
     "typecheck": "tsc --noEmit",
     "prestart": "npm run content",
     "start": "expo start",

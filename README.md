@@ -60,12 +60,13 @@ this folder, and share a URL.
 
 ```
 app/
-├── App.tsx                  four-tab shell, plain state, no router
+├── App.tsx                  five-tab shell, plain state, no router
 ├── src/
 │   ├── care/engine.ts       pure, deterministic, total, explainable
 │   ├── content/             the bundle + its types
+│   ├── shop/                product catalogue + its art
 │   ├── i18n/                English + Bengali strings, fallback rules
-│   ├── screens/             Garden · Season · Discover · Settings · PlantDetail
+│   ├── screens/             Garden · Season · Discover · Shop · Settings · PlantDetail
 │   ├── components/ui.tsx    shared primitives
 │   ├── scenery/             the drawn, moving terrace, plants and care pictures
 │   ├── motion.tsx           animation helpers; all stop for "reduce motion"
@@ -113,6 +114,9 @@ cannot.
   sourced numbers we do not have, so every value reports `baseline` confidence
   and the UI labels it "general". This is deliberate — inventing a multiplier
   would be exactly the failure the project exists to avoid.
+- **The shop is browse-only and every product is a sample.** No order, payment,
+  stock or price exists. Replace the records in `src/shop/catalogue.ts` with real
+  ones before release.
 - **Nothing persists.** Garden state is in memory and resets on reload. The
   garden is seeded with two plants so the first screen is never empty.
 - **No photos.** Image licensing is an unresolved legal risk (Q14).
