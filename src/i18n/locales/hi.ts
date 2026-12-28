@@ -170,6 +170,20 @@ export const hi: Translation = {
   duePruningHold: 'अभी छँटाई न करें',
   dueStopFeeding: 'खाद देना बंद करें',
 
+  // ---- Shop -------------------------------------------------------------
+  shop: 'दुकान',
+  shopBody: 'गमलों और छत के बगीचे के लिए ख़ास पौधे और औज़ार।',
+  shopPlants: 'ख़ास पौधे',
+  shopTools: 'बागवानी के औज़ार',
+  shopSample: 'नमूना',
+  shopSampleTitle: 'नमूना उत्पाद',
+  shopSampleBody: 'यह दिखाने के लिए कि दुकान कैसी होगी। ये अभी बिक्री के लिए नहीं हैं।',
+  shopPriceUnset: 'कीमत तय नहीं',
+  shopCareGuide: 'देखभाल मार्गदर्शिका',
+  beCareful: 'सावधान',
+  illustration: 'चित्र',
+  shopNotOpen: 'ऑर्डर अभी शुरू नहीं हुए हैं',
+
   // ---- Settings ---------------------------------------------------------
   language: 'भाषा',
   about: 'परिचय',

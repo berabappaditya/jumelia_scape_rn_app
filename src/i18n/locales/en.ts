@@ -506,6 +506,18 @@ export const en = {
   nothingDueGardenBody: (n: number) =>
     n === 1 ? 'Your plant needs nothing today.' : `None of your ${n} plants needs anything today.`,
 
+  // ---- Shop -------------------------------------------------------------
+  shop: 'Shop',
+  shopBody: 'Exclusive plants and tools for pots and terraces.',
+  shopPlants: 'Exclusive plants',
+  shopTools: 'Gardening tools',
+  shopSample: 'Sample',
+  shopSampleTitle: 'Sample products',
+  shopSampleBody: 'These show how the shop will look. None of them is for sale yet.',
+  shopPriceUnset: 'Price not set',
+  shopCareGuide: 'Care guide',
+  shopNotOpen: 'Ordering is not open yet',
+
   // ---- Settings ---------------------------------------------------------
   language: 'Language',
   about: 'About',
