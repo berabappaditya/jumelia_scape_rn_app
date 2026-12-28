@@ -7,6 +7,7 @@ import { Pill, Button, AppHeader } from '../components/ui';
 import { Enter, PressScale } from '../motion';
 import { PottedPlant } from '../scenery/plants';
 import { tintFor } from '../scenery/palette';
+import { CompostEntry } from '../components/compost/CompostEntry';
 
 /**
  * Discover — the catalogue.
@@ -23,10 +24,12 @@ export default function Discover({
   garden,
   onAdd,
   onOpen,
+  onOpenCompost,
 }: {
   garden: Plant[];
   onAdd: (p: Plant) => void;
   onOpen: (p: Plant) => void;
+  onOpenCompost: () => void;
 }) {
   const { t, lang, term } = useLang();
   const scale = typeFor(lang);
@@ -37,6 +40,9 @@ export default function Discover({
       <AppHeader title={t.catalogue} subtitle={t.catalogueBody} />
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <View style={s.fullRow}>
+          <CompostEntry onPress={onOpenCompost} />
+        </View>
         {plants.map((p, i) => {
           const added = inGarden.has(p.id);
           const name = primaryName(p, lang);
@@ -110,6 +116,7 @@ const s = StyleSheet.create({
     paddingHorizontal: space.padScreen,
     paddingBottom: space.xxl,
   },
+  fullRow: { width: '100%' },
   // Two columns. The cap keeps an odd card out at the end from filling the row.
   cell: { flexGrow: 1, flexBasis: '45%', maxWidth: '48.6%' },
   card: {
