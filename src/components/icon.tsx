@@ -46,6 +46,8 @@ export const Icon = ({
   />
 );
 
+export type IconTone = 'neutral' | 'accent' | 'calm' | 'primary' | 'soil' | 'marigold' | 'water';
+
 /**
  * An icon on a soft tinted rounded square. Used where an icon needs to hold its
  * own as a visual anchor — a care dimension heading, a section marker — rather
@@ -57,7 +59,7 @@ export const IconTile = ({
   size = 28,
 }: {
   name: IconName;
-  tone?: 'neutral' | 'accent' | 'calm' | 'primary' | 'soil';
+  tone?: IconTone;
   size?: number;
 }) => {
   const tones = {
@@ -66,6 +68,8 @@ export const IconTile = ({
     calm: { bg: colour.calmSoft, fg: colour.calm },
     primary: { bg: colour.primarySoft, fg: colour.primaryDark },
     soil: { bg: colour.stressedBg, fg: colour.stressed },
+    marigold: { bg: colour.marigoldSoft, fg: colour.marigoldDeep },
+    water: { bg: colour.waterSoft, fg: colour.water },
   }[tone];
 
   return (
@@ -99,6 +103,16 @@ export const DIMENSION_ICON: Record<'water' | 'light' | 'feed' | 'prune' | 'repo
   feed: 'feed',
   prune: 'prune',
   repot: 'repot',
+};
+
+/** Each dimension keeps one colour everywhere, so it can be found by colour as
+ *  well as by glyph and name. */
+export const DIMENSION_TONE: Record<keyof typeof DIMENSION_ICON, IconTone> = {
+  water: 'water',
+  light: 'marigold',
+  feed: 'primary',
+  prune: 'accent',
+  repot: 'soil',
 };
 
 export const iconGap = space.sm;

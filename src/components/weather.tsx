@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { colour, space, radius, typeFor } from '../theme';
 import { useLang } from '../i18n';
 import { Icon } from './icon';
+import { PressScale } from '../motion';
+import { WeatherArt } from '../scenery/care';
 import type { WeatherState } from '../weather';
 import type { LocationState } from '../weather/location';
 
@@ -12,8 +14,8 @@ import type { LocationState } from '../weather/location';
  * It is deliberately the quietest thing on that screen. Weather is context, not
  * instruction: it tells a gardener what today feels like so the seasonal advice
  * above it lands, and it must never look like a task. Nothing here is coloured
- * as a warning, nothing animates, and a failure renders as a single grey line
- * rather than an error.
+ * as a warning, only the picture of the sky moves, and a failure renders as a
+ * single grey line rather than an error.
  *
  * The whole component renders `null` when there is nothing honest to show, which
  * is the correct behaviour for a feature that is allowed to be absent.
@@ -37,17 +39,13 @@ export function WeatherCard({
   // seen the value is how you train people to press Deny.
   if (location.status === 'idle') {
     return (
-      <Pressable onPress={onRequest} accessibilityRole="button">
-        {({ pressed }) => (
-          <View style={[s.invite, pressed && { opacity: 0.6 }]}>
-            <Icon name="location" size={16} color={colour.textMuted} />
-            <View style={{ flex: 1, gap: 1 }}>
-              <Text style={s.inviteTitle}>{t.weatherEnable}</Text>
-              <Text style={s.inviteBody}>{t.weatherEnableBody}</Text>
-            </View>
-          </View>
-        )}
-      </Pressable>
+      <PressScale onPress={onRequest} accessibilityRole="button" style={s.invite}>
+        <WeatherArt icon="weatherPartlyCloudy" size={44} />
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text style={s.inviteTitle}>{t.weatherEnable}</Text>
+          <Text style={s.inviteBody}>{t.weatherEnableBody}</Text>
+        </View>
+      </PressScale>
     );
   }
 
@@ -101,7 +99,7 @@ export function WeatherCard({
   return (
     <View style={s.card}>
       <View style={s.head}>
-        <Icon name={w.icon} size={34} color={colour.text2} />
+        <WeatherArt icon={w.icon} size={56} />
         <View style={{ flex: 1, gap: 1 }}>
           <Text style={s.temp}>{t.weatherTemp(w.temperatureC)}</Text>
           <Text style={s.condition}>{condition}</Text>
@@ -167,13 +165,13 @@ const makeStyles = (scale: ReturnType<typeof typeFor>) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: space.md,
-      backgroundColor: colour.surface2,
+      backgroundColor: colour.waterSoft,
       borderRadius: radius.card,
       paddingHorizontal: space.lg,
       paddingVertical: space.md,
     },
     inviteTitle: { ...scale.bodyStrong, color: colour.text },
-    inviteBody: { ...scale.caption, color: colour.textMuted },
+    inviteBody: { ...scale.caption, color: colour.text2 },
 
     quiet: {
       backgroundColor: colour.surface2,

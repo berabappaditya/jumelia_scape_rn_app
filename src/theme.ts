@@ -25,7 +25,14 @@ import { StyleSheet } from 'react-native';
 import { LOCALES, type Lang } from './i18n/registry';
 
 /**
- * Eight colours, nothing invented outside them.
+ * A small palette, nothing invented outside it.
+ *
+ * 2026-12-28 — brightened. The structure and sizes from August stand; what read
+ * as boring was a near-black green on beige with one accent. The green is now a
+ * leaf rather than a shadow, the page is a pale leaf tint rather than grey-beige,
+ * and marigold joins terracotta as a second warm colour. Every text pairing
+ * still clears 4.5:1. The far wider set used by the drawings is in
+ * `scenery/palette.ts` and stays out of the interface.
  *
  * Plant health, ritu seasons, care activities, diagnosis confidence and evidence
  * tiers all reuse this palette — the design system forbids introducing a new red
@@ -50,17 +57,17 @@ export const colour = {
   soilDeep: '#6B5A40',
 
   // ---- semantic surfaces ----
-  bg: '#F5F2ED', // slightly deeper than before so white groups lift off it
+  bg: '#F3F7EA', // pale leaf tint, deep enough that white groups lift off it
   surface: '#FFFFFF',
-  surface2: '#EFEAE3', // recessed blocks, segmented-control track
-  surface3: '#E5DFD6',
+  surface2: '#E8EEDC', // recessed blocks, segmented-control track
+  surface3: '#D9E2CA',
   surfaceDark: '#1A2E1A', // the dark hero card — at most one per screen
 
   // ---- ink ----
   text: '#1A2E1A',
   text2: '#3A4C38',
   textMuted: '#5A6656', // AA at 13pt on white
-  textFaint: '#7C8878', // AA-safe on white at 13pt
+  textFaint: '#63705E', // AA on white and on the page tint
   textInverse: '#FAF8F5',
   textOnDark2: 'rgba(250,248,245,0.70)',
 
@@ -72,19 +79,25 @@ export const colour = {
   borderOnDark: 'rgba(250,248,245,0.16)',
 
   // ---- actions ----
-  primary: '#1A2E1A',
+  primary: '#1F6B3F',
   primaryFg: '#FAF8F5',
-  primaryHover: '#2D4A2D',
-  primaryDark: '#0F1E0F',
-  primarySoft: '#E7EEE6',
+  primaryHover: '#2A7D4C',
+  primaryDark: '#17502F',
+  primarySoft: '#DDEFD9',
   accent: '#C45D3E',
-  accentSoft: '#F8EAE4',
+  accentSoft: '#FDE7DC',
   accentDeep: '#A04826',
+  /** The second warm colour. A fill only: too light to be text. */
+  marigold: '#F6A821',
+  marigoldSoft: '#FFEDC2',
+  marigoldDeep: '#865006', // AA on marigoldSoft
+  water: '#1F6C8C', // AA on waterSoft
+  waterSoft: '#DAEEF5',
   focusRing: 'rgba(26,46,26,0.18)',
 
   /** "Nothing needed" — informational, never alarming. */
   calm: '#3F6B3F',
-  calmSoft: '#E7EEE6',
+  calmSoft: '#DDEFD9',
 
   // ---- plant health ----
   healthy: '#3F6B3F',
@@ -228,8 +241,8 @@ export const motion = {
   durFast: 120,
   durBase: 200,
   durSlow: 320,
-  /** Press feedback. Subtler than before — 0.97 on a small row is a lurch. */
-  pressScale: 0.985,
+  /** Press feedback. Springs back, so it can dip further than a flat fade. */
+  pressScale: 0.97,
   pressOpacity: 0.6,
 } as const;
 
@@ -278,9 +291,48 @@ export type TypeScale = {
   [K in keyof typeof type]: {
     fontSize: number;
     lineHeight: number;
-    fontWeight: (typeof type)[K]['fontWeight'];
+    fontWeight: (typeof type)[K]['fontWeight'] | '400';
     letterSpacing: number;
+    fontFamily?: string;
   };
+};
+
+/**
+ * Baloo, for titles and headings only.
+ *
+ * An Indian typeface drawn as one family across scripts, so an English, a Hindi
+ * and a Bengali heading share the same rounded voice: Baloo 2 holds Latin and
+ * Devanagari, Baloo Da 2 holds Bengali. Body text stays on the system font, which
+ * is what people read fastest at 15pt. Loaded in App.tsx.
+ */
+export const headingFont = {
+  regular: { bold: 'Baloo2_700Bold', semibold: 'Baloo2_600SemiBold' },
+  bengali: { bold: 'BalooDa2_700Bold', semibold: 'BalooDa2_600SemiBold' },
+} as const;
+
+/** Baloo is tall, and its ink needs a little more room than the system font's. */
+const HEADINGS = {
+  display: { face: 'bold', fontSize: 31, lineHeight: 40 },
+  title: { face: 'bold', fontSize: 24, lineHeight: 32 },
+  h2: { face: 'bold', fontSize: 20, lineHeight: 28 },
+  heading: { face: 'semibold', fontSize: 17, lineHeight: 24 },
+} as const;
+
+/** The weight is in the font file. Naming it again makes Android fake a bolder one. */
+const withHeadings = (scale: TypeScale, lang: Lang): TypeScale => {
+  const faces = lang === 'bn' ? headingFont.bengali : headingFont.regular;
+  const indic = LOCALES[lang]?.script === 'indic';
+  const out = { ...scale };
+  for (const [key, h] of Object.entries(HEADINGS) as [keyof typeof HEADINGS, (typeof HEADINGS)[keyof typeof HEADINGS]][]) {
+    out[key] = {
+      fontFamily: faces[h.face],
+      fontSize: h.fontSize,
+      lineHeight: h.lineHeight + (indic ? 4 : 0),
+      fontWeight: '400',
+      letterSpacing: 0,
+    };
+  }
+  return out;
 };
 
 /**
@@ -330,8 +382,11 @@ const indicScale = Object.fromEntries(
  * matras would have collided with the line above.
  */
 export function typeFor(lang: Lang): TypeScale {
-  return LOCALES[lang]?.script === 'indic' ? indicScale : latinScale;
+  return (scales[lang] ??= withHeadings(LOCALES[lang]?.script === 'indic' ? indicScale : latinScale, lang));
 }
+
+/** Built once per language, so a scale keeps its identity between renders. */
+const scales: Partial<Record<Lang, TypeScale>> = {};
 
 /**
  * Neither Devanagari nor Bengali has letter case, so the uppercase overline

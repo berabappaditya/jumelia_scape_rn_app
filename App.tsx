@@ -1,7 +1,15 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, SafeAreaView, Platform, StatusBar } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, View, Text, StyleSheet, Pressable, SafeAreaView, Platform, StatusBar } from 'react-native';
+import { useFonts } from 'expo-font';
+import { Baloo2_600SemiBold } from '@expo-google-fonts/baloo-2/600SemiBold';
+import { Baloo2_700Bold } from '@expo-google-fonts/baloo-2/700Bold';
+import { BalooDa2_600SemiBold } from '@expo-google-fonts/baloo-da-2/600SemiBold';
+import { BalooDa2_700Bold } from '@expo-google-fonts/baloo-da-2/700Bold';
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
-import { colour, space, hairline, typeFor } from './src/theme';
+import { colour, space, hairline, radius, typeFor } from './src/theme';
+import { rituForMonth } from './src/care/ritu';
+import { nativeDriver, useReduceMotion } from './src/motion';
+import { SCENE, tintFor } from './src/scenery/palette';
 import { LanguageProvider, useLang } from './src/i18n';
 import { plants, type Plant } from './src/content';
 import { Icon } from './src/components/icon';
@@ -32,11 +40,46 @@ import PlantDetail from './src/screens/PlantDetail';
  * itself uses, and still clears the 44pt target.
  */
 
+/** One destination. Its icon hops and its pill opens when it becomes the active one. */
+function TabButton({ label, icon, active, onPress }: { label: string; icon: IconName; active: boolean; onPress: () => void }) {
+  const { lang } = useLang();
+  const scale = typeFor(lang);
+  const reduced = useReduceMotion();
+  const on = useRef(new Animated.Value(active ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (reduced) on.setValue(active ? 1 : 0);
+    else Animated.spring(on, { toValue: active ? 1 : 0, speed: 16, bounciness: 12, useNativeDriver: nativeDriver }).start();
+  }, [active, on, reduced]);
+
+  return (
+    <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: active }} style={s.tabItem}>
+      <View style={s.tabIcon}>
+        <Animated.View style={[s.tabPill, { opacity: on, transform: [{ scaleX: on }] }]} />
+        <Animated.View
+          style={{ transform: [{ scale: on.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }}
+        >
+          <Icon name={icon} size={21} color={active ? colour.primaryDark : colour.textFaint} />
+        </Animated.View>
+      </View>
+      {/* No fixed width and no truncation — Bengali labels run longer
+          than English and must be allowed to wrap. */}
+      <Text
+        style={[
+          { ...scale.caption, color: colour.textFaint, textAlign: 'center' },
+          active && { color: colour.primaryDark, fontWeight: '700' },
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 type Tab = 'garden' | 'season' | 'discover' | 'settings';
 
 function Shell() {
-  const { t, lang } = useLang();
-  const scale = typeFor(lang);
+  const { t } = useLang();
   const [tab, setTab] = useState<Tab>('garden');
   const [detail, setDetail] = useState<Plant | null>(null);
 
@@ -63,8 +106,15 @@ function Shell() {
     { key: 'settings', label: t.navSettings, icon: 'settings' },
   ];
 
+  // The strip behind the status bar continues whatever the screen opens with.
+  const top = detail
+    ? tintFor(detail.id)
+    : tab === 'discover'
+      ? colour.bg
+      : SCENE[rituForMonth(new Date().getMonth() + 1)].skyTop;
+
   return (
-    <SafeAreaView style={s.safe}>
+    <SafeAreaView style={[s.safe, { backgroundColor: top }]}>
       <View style={s.body}>
         {detail ? (
           <PlantDetail plant={detail} onBack={() => setDetail(null)} />
@@ -93,32 +143,16 @@ function Shell() {
         {tabs.map((item) => {
           const active = tab === item.key && !detail;
           return (
-            <Pressable
+            <TabButton
               key={item.key}
+              label={item.label}
+              icon={item.icon}
+              active={active}
               onPress={() => {
                 setDetail(null);
                 setTab(item.key);
               }}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              style={s.tabItem}
-            >
-              <Icon
-                name={item.icon}
-                size={21}
-                color={active ? colour.primary : colour.textFaint}
-              />
-              {/* No fixed width and no truncation — Bengali labels run longer
-                  than English and must be allowed to wrap. */}
-              <Text
-                style={[
-                  { ...scale.caption, color: colour.textFaint, textAlign: 'center' },
-                  active && { color: colour.primary, fontWeight: '600' },
-                ]}
-              >
-                {item.label}
-              </Text>
-            </Pressable>
+            />
           );
         })}
       </View>
@@ -128,6 +162,16 @@ function Shell() {
 }
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    Baloo2_600SemiBold,
+    Baloo2_700Bold,
+    BalooDa2_600SemiBold,
+    BalooDa2_700Bold,
+  });
+  // The fonts ship inside the app, so this is a frame or two. If one ever fails,
+  // headings fall back to the system font rather than holding the app back.
+  if (!fontsLoaded && !fontError) return null;
+
   return (
     <LanguageProvider>
       <Shell />
@@ -141,7 +185,7 @@ const s = StyleSheet.create({
     backgroundColor: colour.bg,
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0,
   },
-  body: { flex: 1 },
+  body: { flex: 1, backgroundColor: colour.bg },
   tabBar: {
     flexDirection: 'row',
     borderTopWidth: hairline,
@@ -150,6 +194,8 @@ const s = StyleSheet.create({
     paddingBottom: space.xs,
     paddingTop: space.sm,
   },
+  tabIcon: { width: 52, height: 28, alignItems: 'center', justifyContent: 'center' },
+  tabPill: { ...StyleSheet.absoluteFill, borderRadius: radius.pill, backgroundColor: colour.primarySoft },
   tabItem: {
     flex: 1,
     alignItems: 'center',

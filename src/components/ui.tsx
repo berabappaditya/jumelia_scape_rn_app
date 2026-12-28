@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
+  Animated,
   LayoutAnimation,
   Platform,
   UIManager,
@@ -11,7 +12,8 @@ import {
 } from 'react-native';
 import { colour, space, radius, shadow, motion, hairline, typeFor, labelCase } from '../theme';
 import { useLang } from '../i18n';
-import { Icon } from './icon';
+import { Icon, IconTile, type IconTone } from './icon';
+import { nativeDriver, PressScale, useReduceMotion } from '../motion';
 import type { IconName } from '../icons';
 
 /**
@@ -137,10 +139,11 @@ function useStyles() {
           minHeight: space.touchMin,
           paddingVertical: space.md,
           paddingHorizontal: space.xl,
-          borderRadius: radius.button,
+          borderRadius: radius.pill,
           alignItems: 'center',
           justifyContent: 'center',
         },
+        buttonSmall: { paddingVertical: space.sm, paddingHorizontal: space.xs },
         buttonQuiet: { backgroundColor: colour.primarySoft },
         buttonDisabled: { backgroundColor: colour.surface2 },
         buttonInner: {
@@ -151,6 +154,8 @@ function useStyles() {
           flexWrap: 'wrap',
         },
         buttonText: { ...t.bodyStrong, color: colour.primaryFg, textAlign: 'center' },
+
+        buttonTextSmall: { ...t.label, flexShrink: 1 },
 
         /* ---- SectionHeader ---- */
         sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
@@ -163,9 +168,9 @@ function useStyles() {
           paddingHorizontal: space.lg,
         },
         emptyIcon: {
-          width: 52,
-          height: 52,
-          borderRadius: 26,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
           backgroundColor: colour.calmSoft,
           alignItems: 'center',
           justifyContent: 'center',
@@ -250,7 +255,12 @@ function useStyles() {
           paddingHorizontal: space.sm,
           paddingVertical: space.xs,
         },
-        segItemActive: {
+        segThumb: {
+          position: 'absolute',
+          top: 2,
+          bottom: 2,
+          left: 2,
+          borderRadius: radius.sm,
           backgroundColor: colour.surface,
           shadowColor: '#1A2E1A',
           shadowOpacity: 0.06,
@@ -259,7 +269,7 @@ function useStyles() {
           elevation: 1,
         },
         segText: { ...t.label, color: colour.textMuted, textAlign: 'center' },
-        segTextActive: { color: colour.text },
+        segTextActive: { color: colour.primaryDark },
 
         /* ---- Disclosure ---- */
         discHead: {
@@ -347,7 +357,7 @@ export const Group = ({
     <View style={{ gap: 0 }}>
       {!!header && (
         <View style={s.groupHeader}>
-          {!!icon && <Icon name={icon} size={13} color={colour.textFaint} />}
+          {!!icon && <Icon name={icon} size={14} color={colour.primary} />}
           <Text style={s.groupHeaderText}>{header}</Text>
         </View>
       )}
@@ -452,6 +462,7 @@ export const Row = ({
 export const Disclosure = ({
   title,
   icon,
+  tone = 'primary',
   count,
   open,
   onToggle,
@@ -459,6 +470,8 @@ export const Disclosure = ({
 }: {
   title: string;
   icon?: IconName;
+  /** Colour of the icon's tile. */
+  tone?: IconTone;
   /** Right-aligned hint, e.g. how many problems are listed inside. */
   count?: string;
   open: boolean;
@@ -480,17 +493,10 @@ export const Disclosure = ({
         style={({ pressed }) => [pressed && { backgroundColor: colour.surface2 }]}
       >
         <View style={s.discHead}>
-          {!!icon && <Icon name={icon} size={17} color={colour.textMuted} />}
+          {!!icon && <IconTile name={icon} tone={tone} size={26} />}
           <Text style={s.discTitle}>{title}</Text>
           {!!count && <Text style={s.discCount}>{count}</Text>}
-          {/* The chevron rotates rather than swapping glyph, so the control
-              reads as the same object in both states. */}
-          <Icon
-            name="chevron"
-            size={14}
-            color={colour.textFaint}
-            style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}
-          />
+          <TurningChevron open={open} />
         </View>
       </Pressable>
       {open && (
@@ -500,6 +506,24 @@ export const Disclosure = ({
         </>
       )}
     </View>
+  );
+};
+
+/** The chevron rotates rather than swapping glyph, so the control reads as the
+ *  same object in both states. */
+export const TurningChevron = ({ open, size = 14 }: { open: boolean; size?: number }) => {
+  const reduced = useReduceMotion();
+  const turn = useRef(new Animated.Value(open ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduced) turn.setValue(open ? 1 : 0);
+    else Animated.spring(turn, { toValue: open ? 1 : 0, speed: 20, bounciness: 8, useNativeDriver: nativeDriver }).start();
+  }, [open, reduced, turn]);
+  return (
+    <Animated.View
+      style={{ transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) }] }}
+    >
+      <Icon name="chevron" size={size} color={colour.textFaint} />
+    </Animated.View>
   );
 };
 
@@ -519,8 +543,30 @@ export const Segmented = <T extends string>({
   onChange: (k: T) => void;
 }) => {
   const { s } = useStyles();
+  const reduced = useReduceMotion();
+  const [width, setWidth] = useState(0);
+  const index = Math.max(0, items.findIndex((it) => it.key === value));
+  const at = useRef(new Animated.Value(index)).current;
+
+  useEffect(() => {
+    if (reduced) at.setValue(index);
+    else Animated.spring(at, { toValue: index, speed: 18, bounciness: 6, useNativeDriver: nativeDriver }).start();
+  }, [at, index, reduced]);
+
+  // The track has 2pt of padding and a 2pt gap between items.
+  const slot = (width - 4 - 2 * (items.length - 1)) / items.length;
+
   return (
-    <View style={s.segTrack} accessibilityRole="tablist">
+    <View
+      style={s.segTrack}
+      accessibilityRole="tablist"
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    >
+      {width > 0 && (
+        <Animated.View
+          style={[s.segThumb, { width: slot, transform: [{ translateX: Animated.multiply(at, slot + 2) }] }]}
+        />
+      )}
       {items.map((it) => {
         const active = it.key === value;
         return (
@@ -529,7 +575,7 @@ export const Segmented = <T extends string>({
             onPress={() => onChange(it.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            style={[s.segItem, active && s.segItemActive]}
+            style={s.segItem}
           >
             <Text style={[s.segText, active && s.segTextActive]}>{it.label}</Text>
           </Pressable>
@@ -572,7 +618,7 @@ export const Pill = ({
   tone = 'neutral',
 }: {
   children: React.ReactNode;
-  tone?: 'neutral' | 'accent' | 'calm' | 'primary';
+  tone?: 'neutral' | 'accent' | 'calm' | 'primary' | 'marigold';
 }) => {
   const { s } = useStyles();
   const tones = {
@@ -580,6 +626,7 @@ export const Pill = ({
     accent: { bg: colour.accentSoft, fg: colour.accentDeep },
     calm: { bg: colour.calmSoft, fg: colour.calm },
     primary: { bg: colour.primarySoft, fg: colour.primaryDark },
+    marigold: { bg: colour.marigoldSoft, fg: colour.marigoldDeep },
   }[tone];
   return (
     <View style={[s.pill, { backgroundColor: tones.bg }]}>
@@ -594,6 +641,7 @@ export const Button = ({
   variant = 'primary',
   disabled,
   icon,
+  small,
 }: {
   label: string;
   onPress: () => void;
@@ -601,27 +649,29 @@ export const Button = ({
   disabled?: boolean;
   /** Decorative only — the label always carries the meaning. */
   icon?: IconName;
+  /** Tighter padding for narrow cards. Still a full 44pt target. */
+  small?: boolean;
 }) => {
   const { s } = useStyles();
   const fg = disabled ? colour.textFaint : variant === 'quiet' ? colour.primaryDark : colour.primaryFg;
   return (
-    <Pressable
+    <PressScale
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [
+      style={[
         s.button,
+        small && s.buttonSmall,
         variant === 'quiet' && s.buttonQuiet,
         disabled && s.buttonDisabled,
-        pressed && !disabled && { opacity: motion.pressOpacity },
       ]}
     >
-      <View style={s.buttonInner}>
+      <View style={[s.buttonInner, small && { flexWrap: 'nowrap' }]}>
         {!!icon && <Icon name={icon} size={16} color={fg} />}
-        <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
+        <Text style={[s.buttonText, small && s.buttonTextSmall, { color: fg }]}>{label}</Text>
       </View>
-    </Pressable>
+    </PressScale>
   );
 };
 
@@ -655,11 +705,14 @@ export const SectionHeader = ({
  */
 export const EmptyState = ({
   icon,
+  illustration,
   title,
   body,
   action,
 }: {
   icon: IconName;
+  /** Drawn in place of the icon. */
+  illustration?: React.ReactNode;
   title: string;
   body?: string;
   action?: React.ReactNode;
@@ -667,9 +720,11 @@ export const EmptyState = ({
   const { s } = useStyles();
   return (
     <View style={s.empty}>
-      <View style={s.emptyIcon}>
-        <Icon name={icon} size={24} color={colour.sage} />
-      </View>
+      {illustration ?? (
+        <View style={s.emptyIcon}>
+          <Icon name={icon} size={26} color={colour.primary} />
+        </View>
+      )}
       <Text style={s.emptyTitle}>{title}</Text>
       {!!body && <Text style={s.emptyBody}>{body}</Text>}
       {!!action && <View style={s.emptyAction}>{action}</View>}
