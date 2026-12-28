@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
-import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
-import { colour, space, radius, shadow, motion, typeFor, labelCase } from '../theme';
+import { View, Text, Image, StyleSheet } from 'react-native';
+import { colour, space, radius, shadow, typeFor } from '../theme';
 import { useLang } from '../i18n';
 import { artFor } from '../art';
 import { Icon } from './icon';
+import { PressScale } from '../motion';
 
 /**
  * The Garden group.
@@ -55,34 +56,19 @@ function useStyles() {
         },
         cardRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
         slot: {
-          width: 52,
-          height: 52,
-          borderRadius: radius.md,
-          backgroundColor: colour.surface2,
-          alignItems: 'center',
-          justifyContent: 'center',
-          overflow: 'hidden',
+          width: 56,
+          height: 56,
           flexShrink: 0,
         },
-        names: { flex: 1, gap: 1 },
+        // The status chip drops below the names when they need the width, so a
+        // small phone never breaks a plant's name mid-word.
+        identity: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs },
+        names: { flexGrow: 1, flexShrink: 1, flexBasis: 124, gap: 1 },
         name: { ...t.bodyStrong, color: colour.text },
         vernacular: { ...t.small, color: colour.text2 },
         botanical: { ...t.caption, color: colour.textFaint, fontStyle: 'italic' },
         meta: { ...t.small, color: colour.textMuted },
         location: { ...t.caption, color: colour.textFaint },
-
-        /* ---- RituBanner ---- */
-        ritu: {
-          borderRadius: radius.card,
-          paddingHorizontal: space.lg,
-          paddingVertical: space.md,
-          overflow: 'hidden',
-        },
-        rituRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-        rituText: { flex: 1, gap: 1 },
-        rituName: { ...t.heading, color: colour.textInverse },
-        rituMonths: { ...t.overline, color: colour.textOnDark2, textTransform: labelCase(lang) },
-        rituNote: { ...t.small, color: colour.textOnDark2 },
       }),
     };
   }, [lang]);
@@ -136,7 +122,7 @@ export const PlantImage = ({ plantId, size = 52 }: { plantId: string; size?: num
     // picture as well would just repeat it.
     accessibilityElementsHidden
     importantForAccessibility="no"
-    style={{ width: size, height: size, borderRadius: Math.max(radius.sm, size * 0.22) }}
+    style={{ width: size, height: size, borderRadius: size / 2 }}
   />
 );
 
@@ -198,19 +184,21 @@ export const PlantCard = ({
       <View style={s.cardRow}>
         {!!plantId && (
           <View style={s.slot}>
-            <PlantImage plantId={plantId} size={52} />
+            <PlantImage plantId={plantId} size={56} />
           </View>
         )}
-        <View style={s.names}>
-          <Text style={s.name}>{name}</Text>
-          {showVernacular && <Text style={s.vernacular}>{vernacular}</Text>}
-          {!!botanical && <Text style={s.botanical}>{botanical}</Text>}
-          {!!location && <Text style={s.location}>{location}</Text>}
+        <View style={s.identity}>
+          <View style={s.names}>
+            <Text style={s.name}>{name}</Text>
+            {showVernacular && <Text style={s.vernacular}>{vernacular}</Text>}
+            {!!botanical && <Text style={s.botanical}>{botanical}</Text>}
+            {!!location && <Text style={s.location}>{location}</Text>}
+          </View>
+          {/* The status chip rides in the identity row rather than below it —
+              one line saved on every card, and it reads as a property of the
+              plant instead of as a separate announcement. */}
+          {status}
         </View>
-        {/* The status chip rides in the identity row rather than below it —
-            one line saved on every card, and it reads as a property of the
-            plant instead of as a separate announcement. */}
-        {status}
         {!!onOpen && <Icon name="chevron" size={14} color={colour.textFaint} />}
       </View>
 
@@ -228,80 +216,14 @@ export const PlantCard = ({
   if (!onOpen) return <View style={s.card}>{body}</View>;
 
   return (
-    <Pressable onPress={onOpen} accessibilityRole="button">
-      {({ pressed }) => (
-        <View style={[s.card, pressed && { opacity: motion.pressOpacity }]}>{body}</View>
-      )}
-    </Pressable>
+    <PressScale onPress={onOpen} accessibilityRole="button" style={s.card}>
+      {body}
+    </PressScale>
   );
 };
 
-/* ------------------------------------------------------------- RituBanner ---- */
+/* ------------------------------------------------------------------ ritu ---- */
 
+/** Six ritus, not four Western seasons: the model Indian gardeners plan against.
+ *  Drawn by `scenery/TerraceScene.tsx`. */
 export type Ritu = 'vasant' | 'grishma' | 'varsha' | 'sharad' | 'hemant' | 'shishir';
-
-/**
- * The current Indian season. Six ritus, not four Western seasons — this is the
- * model Indian gardeners plan against.
- *
- * Presentational only: it renders the ritu it is given and computes nothing. The
- * month → ritu mapping that drives it is not sourced in this repo (see
- * src/care/ritu.ts), so this names the season and never implies a care action
- * timed to it.
- *
- * Rendered as the one saturated block on the screen, which is the design
- * system's emphasis device: at most one per screen.
- */
-export const RituBanner = ({
-  ritu,
-  name,
-  months,
-  note,
-  onPress,
-}: {
-  ritu: Ritu;
-  /** Season name in the reader's language. */
-  name: string;
-  /** Month range, already localised. */
-  months?: string;
-  note?: string;
-  onPress?: () => void;
-}) => {
-  const { s } = useStyles();
-
-  const bg = {
-    vasant: colour.rituVasant,
-    grishma: colour.rituGrishma,
-    varsha: colour.rituVarsha,
-    sharad: colour.rituSharad,
-    hemant: colour.rituHemant,
-    shishir: colour.rituShishir,
-  }[ritu];
-
-  // Two of the six ritus are pale enough that cream text on them fails contrast.
-  // Colour is chosen from the palette per season, so the ink has to follow it
-  // rather than the other way round.
-  const paleSeason = ritu === 'vasant';
-  const ink = paleSeason ? colour.text : colour.textInverse;
-  const inkSoft = paleSeason ? colour.text2 : colour.textOnDark2;
-
-  const content = (
-    <View style={[s.ritu, { backgroundColor: bg }]}>
-      <View style={s.rituRow}>
-        <View style={s.rituText}>
-          {!!months && <Text style={[s.rituMonths, { color: inkSoft }]}>{months}</Text>}
-          <Text style={[s.rituName, { color: ink }]}>{name}</Text>
-          {!!note && <Text style={[s.rituNote, { color: inkSoft }]}>{note}</Text>}
-        </View>
-        <Icon name="season" size={22} color={ink} style={{ opacity: 0.5 }} />
-      </View>
-    </View>
-  );
-
-  if (!onPress) return content;
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button">
-      {content}
-    </Pressable>
-  );
-};

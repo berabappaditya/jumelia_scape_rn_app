@@ -68,6 +68,8 @@ app/
 │   ├── i18n/                English + Bengali strings, fallback rules
 │   ├── screens/             Garden · Season · Discover · Shop · Settings · PlantDetail
 │   ├── components/ui.tsx    shared primitives
+│   ├── scenery/             the drawn, moving terrace, plants and care pictures
+│   ├── motion.tsx           animation helpers; all stop for "reduce motion"
 │   └── theme.ts             design tokens
 └── tools/
     ├── build-content.mjs    YAML → JSON, with safety filters

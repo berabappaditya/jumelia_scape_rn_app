@@ -21,9 +21,12 @@ import {
   Bullets,
   Divider,
   Banner,
+  TurningChevron,
 } from '../components/ui';
-import { Icon, IconTile, DIMENSION_ICON } from '../components/icon';
-import { PlantImage } from '../components/garden';
+import { Icon, IconTile, DIMENSION_ICON, DIMENSION_TONE, type IconTone } from '../components/icon';
+import { Enter } from '../motion';
+import { CareArt, PruneArt } from '../scenery/care';
+import { PlantStage } from '../scenery/PlantStage';
 import { ConfidenceMeter, WhyCard, type ConfidenceLevel } from '../components/guidance';
 import { PictureGuide } from '../components/PictureGuide';
 import { visualGuideFor } from '../content/visual';
@@ -92,25 +95,21 @@ export default function PlantDetail({ plant, onBack }: { plant: Plant; onBack: (
 
   return (
     <View style={{ flex: 1, backgroundColor: colour.bg }}>
-      {/* Back sits on its own line at the screen edge, the way a navigation
-          control does — it is chrome, not part of the plant's identity. */}
-      <Pressable
-        onPress={onBack}
-        accessibilityRole="button"
-        // Icon-only control, so this label is the only thing a screen-reader
-        // user gets. It must never be left in the wrong language.
-        accessibilityLabel={t.back}
-        hitSlop={10}
-        style={s.back}
-      >
-        <Icon name="back" size={19} color={colour.primary} />
-      </Pressable>
-
       {/* Hero. The picture is the fastest way for a grower to confirm they are
           reading about the right plant — identification by Latin name alone is
           exactly what a beginner cannot do. */}
-      <View style={s.hero}>
-        <PlantImage plantId={plant.id} size={56} />
+      <PlantStage plantId={plant.id} style={s.hero}>
+        <Pressable
+          onPress={onBack}
+          accessibilityRole="button"
+          // Icon-only control, so this label is the only thing a screen-reader
+          // user gets. It must never be left in the wrong language.
+          accessibilityLabel={t.back}
+          hitSlop={10}
+          style={s.back}
+        >
+          <Icon name="back" size={24} color={colour.text} />
+        </Pressable>
         <View style={s.heroText}>
           <Text style={s.heroTitle}>{name}</Text>
           <Text style={s.heroSub} numberOfLines={2}>
@@ -120,7 +119,7 @@ export default function PlantDetail({ plant, onBack }: { plant: Plant; onBack: (
               plant and must not let a stylised illustration imply it does. */}
           <Text style={s.heroCaption}>{t.illustration}</Text>
         </View>
-      </View>
+      </PlantStage>
 
       <View style={s.segWrap}>
         <Segmented<Tab>
@@ -139,9 +138,12 @@ export default function PlantDetail({ plant, onBack }: { plant: Plant; onBack: (
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {showingFallback && <Banner tone="fallback" title={t.fallbackNote} />}
-        {tab === 'now' && <NowTab plant={plant} result={result} monthName={monthName} />}
-        {tab === 'season' && <SeasonTab result={result} monthName={monthName} />}
-        {tab === 'guide' && <GuideTab plant={plant} />}
+        {/* Keyed, so each tab arrives rather than swapping in place. */}
+        <Enter key={tab}>
+          {tab === 'now' && <NowTab plant={plant} result={result} monthName={monthName} />}
+          {tab === 'season' && <SeasonTab result={result} monthName={monthName} />}
+          {tab === 'guide' && <GuideTab plant={plant} />}
+        </Enter>
       </ScrollView>
     </View>
   );
@@ -187,7 +189,15 @@ function NowTab({
           {(result.dueNow as Exclude<typeof result.dueNow, 'NOTHING_DUE'>).map((d, i) => (
             <Row
               key={i}
-              leading={<IconTile name={dueIcon(d)} tone="accent" size={26} />}
+              leading={
+                dueIcon(d) === 'prune' ? (
+                  <PruneArt operation={result.season?.pruning?.operation} size={46} />
+                ) : dueIcon(d) === 'feed' ? (
+                  <CareArt kind="feed" size={46} stop={d.kind === 'stopFeeding'} />
+                ) : (
+                  <IconTile name="garden" tone="calm" size={46} />
+                )
+              }
               title={dueTitle(d)}
               subtitle={dueNote(d)}
               strong
@@ -254,40 +264,36 @@ function NowTab({
           style={({ pressed }) => [pressed && expandable && { backgroundColor: colour.surface2 }]}
         >
           <View style={s.dimRow}>
-            <IconTile name={DIMENSION_ICON[d.dimension]} tone={toneFor(d)} size={26} />
+            <IconTile name={DIMENSION_ICON[d.dimension]} tone={toneFor(d)} size={28} />
             <Text style={s.dimName}>{dimensionLabel(t, d.dimension)}</Text>
             <Text style={s.dimValue} numberOfLines={2}>
               {dimensionValue(d.value)}
             </Text>
-            {expandable && (
-              <Icon
-                name="chevron"
-                size={12}
-                color={colour.textFaint}
-                style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}
-              />
-            )}
+            {expandable && <TurningChevron open={open} size={12} />}
           </View>
         </Pressable>
 
         {open && expandable && (
           <View style={s.dimBody}>
-            {!!support && <Text style={s.dimSupport}>{support}</Text>}
-            {!!d.indoorRuledOut && <Text style={s.dimSupport}>{t.indoorRuledOut}</Text>}
-            {!!detail && <Text style={s.dimSupport}>{detail}</Text>}
-            {/* Every dimension states how confident it is, not just the weak
-                ones — a meter that appears only on bad news teaches the user to
-                read its absence as certainty. */}
-            <ConfidenceMeter level={level} label={confLabel} />
-            {!!why && (
-              <WhyBlock
-                text={why}
-                plant={plant}
-                monthName={monthName}
-                open={whyOpen}
-                onToggle={() => setWhyOpen((o) => !o)}
-              />
-            )}
+            <CareArt kind={d.dimension} size={64} stop={isDoNot(d)} />
+            <View style={{ flex: 1, gap: space.sm }}>
+              {!!support && <Text style={s.dimSupport}>{support}</Text>}
+              {!!d.indoorRuledOut && <Text style={s.dimSupport}>{t.indoorRuledOut}</Text>}
+              {!!detail && <Text style={s.dimSupport}>{detail}</Text>}
+              {/* Every dimension states how confident it is, not just the weak
+                  ones — a meter that appears only on bad news teaches the user to
+                  read its absence as certainty. */}
+              <ConfidenceMeter level={level} label={confLabel} />
+              {!!why && (
+                <WhyBlock
+                  text={why}
+                  plant={plant}
+                  monthName={monthName}
+                  open={whyOpen}
+                  onToggle={() => setWhyOpen((o) => !o)}
+                />
+              )}
+            </View>
           </View>
         )}
       </View>
@@ -296,12 +302,12 @@ function NowTab({
 }
 
 /** A "do not" is the one care value that should read as a caution rather than as
- *  routine. Everything else is neutral — this app does not alarm people. */
-function toneFor(d: DimensionResult): 'neutral' | 'accent' | 'calm' | 'primary' {
-  if (d.value?.kind === 'feedStop' || d.value?.kind === 'pruneBlocked') return 'accent';
-  if (d.value?.kind === 'feedNow') return 'calm';
-  return 'primary';
+ *  routine. Everything else keeps its own colour — this app does not alarm people. */
+function toneFor(d: DimensionResult): IconTone {
+  return isDoNot(d) ? 'accent' : DIMENSION_TONE[d.dimension];
 }
+
+const isDoNot = (d: DimensionResult) => d.value?.kind === 'feedStop' || d.value?.kind === 'pruneBlocked';
 
 function dimensionLabel(t: ReturnType<typeof useLang>['t'], d: DimensionResult['dimension']) {
   return { water: t.dimWater, light: t.dimLight, feed: t.dimFeed, prune: t.dimPrune, repot: t.dimRepot }[d];
@@ -374,7 +380,7 @@ function SeasonTab({ result, monthName }: { result: ReturnType<typeof evaluate>;
         <Group header={t.thisSeason}>
           {!!L(entry.pruning?.note) && (
             <Row
-              leading={<IconTile name="prune" tone="primary" size={26} />}
+              leading={<PruneArt operation={entry.pruning?.operation} size={40} />}
               title={t.dimPrune}
               stack
               value={L(entry.pruning?.note)}
@@ -383,7 +389,7 @@ function SeasonTab({ result, monthName }: { result: ReturnType<typeof evaluate>;
           )}
           {!!L(entry.feeding?.note) && (
             <Row
-              leading={<IconTile name="feed" tone="primary" size={26} />}
+              leading={<CareArt kind="feed" size={40} stop={entry.feeding?.apply === false} />}
               title={t.dimFeed}
               stack
               value={L(entry.feeding?.note)}
@@ -1317,7 +1323,7 @@ function GuideTab({ plant }: { plant: Plant }) {
           A grouped list, so it is five rows rather than five cards. */}
       <Group header={t.atAGlance}>
         <Row
-          leading={<IconTile name="light" tone="primary" size={26} />}
+          leading={<IconTile name="light" tone="marigold" size={28} />}
           title={t.dimLight}
           value={
             cp?.light?.requirement
@@ -1328,12 +1334,12 @@ function GuideTab({ plant }: { plant: Plant }) {
           }
         />
         <Row
-          leading={<IconTile name="water" tone="primary" size={26} />}
+          leading={<IconTile name="water" tone="water" size={28} />}
           title={t.dimWater}
           value={term(cp?.water?.soilMoisturePreference)}
         />
         <Row
-          leading={<IconTile name="repot" tone="primary" size={26} />}
+          leading={<IconTile name="repot" tone="soil" size={28} />}
           title={t.potSize}
           value={plant.minContainerLitres ? `${num(plant.minContainerLitres, lang)} ${t.litres}` : undefined}
         />
@@ -1480,17 +1486,12 @@ const makeStyles = (scale: ReturnType<typeof typeFor>, lang: Lang) =>
       justifyContent: 'center',
       paddingLeft: space.sm,
     },
-    hero: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: space.md,
-      paddingHorizontal: space.padScreen,
-      paddingBottom: space.md,
-    },
-    heroText: { flex: 1, gap: 1 },
+    hero: { marginBottom: space.lg },
+    // Kept clear of the plant standing on the right.
+    heroText: { gap: 1, paddingLeft: space.padScreen, paddingRight: 150, paddingBottom: space.xl },
     heroTitle: { ...scale.title, color: colour.text },
-    heroSub: { ...scale.small, color: colour.textMuted },
-    heroCaption: { ...scale.caption, color: colour.textFaint },
+    heroSub: { ...scale.small, color: colour.text2 },
+    heroCaption: { ...scale.caption, color: colour.textMuted },
 
     segWrap: { paddingHorizontal: space.padScreen, paddingBottom: space.md },
 
@@ -1524,10 +1525,11 @@ const makeStyles = (scale: ReturnType<typeof typeFor>, lang: Lang) =>
     dimName: { ...scale.body, color: colour.text, flexShrink: 0 },
     dimValue: { ...scale.bodyStrong, color: colour.text2, flex: 1, textAlign: 'right' },
     dimBody: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
       paddingHorizontal: space.lg,
-      paddingLeft: space.lg + 26 + space.md,
       paddingBottom: space.lg,
-      gap: space.sm,
+      gap: space.lg,
     },
     dimSupport: { ...scale.small, color: colour.textMuted },
 
